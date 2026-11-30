@@ -102,8 +102,8 @@
           <span class="header__account-label">{{ t('nav.account') }}</span>
         </a>
 
-        <!-- The basket goes with published prices: without them, buyers ask for a quote. -->
-        @if (showPrices) {
+        <!-- The basket: with or without prices, it is how a buyer gathers a quote. -->
+        @if (showCart) {
           <!-- The basket is available to clients and administrators. -->
           <a
             class="btn btn--icon header__cart"

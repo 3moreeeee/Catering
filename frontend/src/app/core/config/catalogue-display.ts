@@ -7,3 +7,9 @@
  * The back office always shows prices, whatever this says.
  */
 export const SHOW_PRICES = false;
+
+/**
+ * Whether buyers can build a panier. It stays on without prices: the panier is
+ * then a list of products and quantities that leaves as a quote request.
+ */
+export const SHOW_CART = true;

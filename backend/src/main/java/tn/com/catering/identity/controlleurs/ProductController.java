@@ -62,11 +62,10 @@ public class ProductController {
             @RequestParam(required = false) List<String> industry,
             @RequestParam(required = false) List<String> size,
             @RequestParam(required = false) String sort,
-            @RequestParam(required = false) String match,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer pageSize) {
         return PublicCatalogueCache.ok(catalogue.search(
-                CatalogQuery.of(q, category, subcategory, brand, industry, size, sort, match, page, pageSize)));
+                CatalogQuery.of(q, category, subcategory, brand, industry, size, sort, page, pageSize)));
     }
 
     /** Facet counts for the same filters, each facet counted with its own filter removed. */
@@ -79,7 +78,7 @@ public class ProductController {
             @RequestParam(required = false) List<String> industry,
             @RequestParam(required = false) List<String> size) {
         return PublicCatalogueCache.ok(catalogue.facets(
-                CatalogQuery.of(q, category, subcategory, brand, industry, size, null, null, 0, null)));
+                CatalogQuery.of(q, category, subcategory, brand, industry, size, null, 0, null)));
     }
 
     /** Catalogue size in total, per division and per brand. */

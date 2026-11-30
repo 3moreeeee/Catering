@@ -59,6 +59,12 @@
       "pause": "Mettre le défilement en pause",
       "play": "Reprendre le défilement",
       "slides": {
+        "gamme": {
+          "product": "Toute la gamme · 4 divisions",
+          "title": "Tout pour la restauration, au même endroit",
+          "cta": "Parcourir le catalogue",
+          "alt": "Produits du catalogue réunis sur un comptoir : sirops et purées MONIN, sauces Mayor et Thai Pride, moutarde Dijona, emballages kraft, gobelets et un masque d'hygiène."
+        },
         "dijona": {
           "product": "Moutarde forte de Dijon Dijona · 200 g",
           "title": "Le goût qui relève vos créations",
@@ -149,7 +155,9 @@
       "next": "Famille suivante",
       "goToPage": "Aller à la page {{page}}",
       "familiesLabel": "Choisir une famille de produits",
-      "viewFamily": "Voir les {{count}} produits"
+      "viewFamily": "Voir les {{count}} produits",
+      "pause": "Mettre la sélection en pause",
+      "play": "Reprendre la sélection"
     },
     "offers": {
       "eyebrow": "Prix promotionnels",
@@ -267,12 +275,13 @@
         "lead": "Un dressage simple et soigné pour vos desserts à l’assiette ou à emporter.",
         "cta": "Voir les verrines",
         "alt": "Plan de pâtisserie avec purée de fraise MONIN, verrines et cuillères."
-      }
+      },
+      "inScene": "Produits de la scène"
     },
     "quote": {
-      "title": "Besoin d’un devis ?",
-      "lead": "Transmettez-nous vos besoins et recevez rapidement une offre professionnelle.",
-      "cta": "Demander un devis",
+      "title": "Composez votre panier",
+      "lead": "Ajoutez les produits qui vous intéressent, envoyez votre sélection et recevez rapidement une offre professionnelle.",
+      "cta": "Parcourir le catalogue",
       "benefits": {
         "range": {
           "title": "Une gamme complète",
@@ -287,6 +296,20 @@
           "body": "Au service des entreprises sur tout le territoire"
         }
       }
+    },
+    "health": {
+      "eyebrow": "Santé & laboratoires",
+      "title": "Aussi au service des cliniques et des hôpitaux",
+      "lead": "Gants, masques, blouses, coiffes et surchaussures à usage unique : la division Hygiène équipe aussi les établissements de santé, les laboratoires et l'industrie pharmaceutique.",
+      "cta": "Voir la gamme Hygiène",
+      "placesLabel": "Établissements équipés",
+      "places": {
+        "clinics": "Cliniques",
+        "hospitals": "Hôpitaux",
+        "labs": "Laboratoires",
+        "pharma": "Industrie pharmaceutique"
+      },
+      "productsLabel": "Produits de la gamme santé"
     }
   },
   "about": {
@@ -358,11 +381,7 @@
     "showMore": "Afficher {{count}} de plus",
     "familiesLabel": "Familles de produits",
     "familiesPrevious": "Familles précédentes",
-    "familiesNext": "Familles suivantes",
-    "story": {
-      "title": "De notre dépôt à votre service",
-      "lead": "Passez commande dans les formats qu’il vous faut : notre équipe confirme avec vous la disponibilité et la livraison, partout en Tunisie."
-    }
+    "familiesNext": "Familles suivantes"
   },
   "product": {
     "brand": "Marque",
@@ -534,27 +553,6 @@
     "viewAll": "Voir tous les résultats pour « {{query}} »",
     "keyboardHint": "Utilisez les flèches pour naviguer, Entrée pour valider, Échap pour fermer.",
     "headerPlaceholder": "Rechercher un produit, une catégorie, un conditionnement…"
-  },
-  "assistant": {
-    "eyebrow": "Assistant catalogue",
-    "title": "Comment pouvons-nous vous aider ?",
-    "name": "Assistant Catering",
-    "you": "Vous",
-    "open": "Ouvrir l’assistant",
-    "close": "Fermer l’assistant",
-    "launcher": "Besoin d’aide ?",
-    "welcome": "Bonjour ! Je connais le catalogue, les marques et les solutions Catering. Écrivez-moi en français, anglais, tunisien ou dans votre langue.",
-    "suggestionsLabel": "Questions suggérées",
-    "suggestionProducts": "Quels produits proposez-vous ?",
-    "suggestionQuote": "Comment demander un devis ?",
-    "suggestionTunisian": "3andkom produits lel restaurants ?",
-    "inputLabel": "Votre question",
-    "placeholder": "Posez votre question…",
-    "send": "Envoyer la question",
-    "thinking": "L’assistant prépare sa réponse",
-    "error": "Je n’arrive pas à répondre pour le moment. Réessayez ou contactez-nous directement.",
-    "rateLimited": "Vous avez envoyé beaucoup de messages. Patientez quelques minutes avant de réessayer.",
-    "disclaimer": "Les disponibilités, prix et spécifications sont confirmés par notre équipe commerciale."
   },
   "newsletter": {
     "title": "Newsletter",
@@ -788,7 +786,8 @@
       "companyName": "Société",
       "contactPhone": "Téléphone",
       "deliveryCity": "Ville de livraison",
-      "message": "Précisions (délais, quantités, conditionnement…)"
+      "message": "Précisions (délais, quantités, conditionnement…)",
+      "contactEmail": "E-mail"
     },
     "decrease": "Diminuer la quantité",
     "increase": "Augmenter la quantité",
@@ -815,6 +814,15 @@
       "title": "Achat en grande quantité ?",
       "lead": "Pour des volumes importants, demandez une offre sur mesure à notre équipe commerciale.",
       "cta": "Demander un devis"
+    },
+    "quoteLead": "Envoyez votre sélection : l'équipe commerciale vous répond avec un devis détaillé.",
+    "guest": {
+      "lead": "Pas besoin de compte : laissez vos coordonnées, notre équipe commerciale vous répond avec une offre.",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "sentTo": "Nous vous répondrons à l'adresse {{email}}.",
+      "errorTooMany": "Trop de demandes envoyées depuis cette connexion. Réessayez dans une heure ou appelez-nous.",
+      "errorWithdrawn": "Un produit de votre panier n'est plus au catalogue : retirez-le puis réessayez."
     }
   },
   "dashboard": {

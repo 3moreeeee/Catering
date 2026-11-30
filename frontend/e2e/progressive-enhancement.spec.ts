@@ -47,7 +47,7 @@ test.describe('without WebGL', () => {
     const html = await response.text();
     expect(html.match(/<picture/g)).toHaveLength(1);
     // Every slide's text and link is still in the server-rendered page.
-    expect(html.match(/class="[^"]*slide__cta/g)).toHaveLength(8);
+    expect(html.match(/class="[^"]*slide__cta/g)).toHaveLength(9);
   });
 
   test('the four divisions are still reachable as real links', async ({ page }) => {

@@ -6,7 +6,6 @@ import { filter } from 'rxjs';
 import { SiteHeader } from './core/layout/site-header/site-header';
 import { SiteFooter } from './core/layout/site-footer/site-footer';
 import { LocaleService } from './core/i18n/locale.service';
-import { SiteAssistant } from './shared/components/site-assistant/site-assistant';
 
 /**
  * Application shell.
@@ -18,7 +17,7 @@ import { SiteAssistant } from './shared/components/site-assistant/site-assistant
   selector: 'app-root',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, TranslocoDirective, SiteHeader, SiteFooter, SiteAssistant],
+  imports: [RouterOutlet, TranslocoDirective, SiteHeader, SiteFooter],
   template: `
     <ng-container *transloco="let t">
       <a class="skip-link" href="#main-content">{{ t('nav.skipToContent') }}</a>
@@ -31,7 +30,6 @@ import { SiteAssistant } from './shared/components/site-assistant/site-assistant
 
       @if (!isAdmin()) {
         <fk-site-footer />
-        <fk-site-assistant />
       }
     </ng-container>
   `,

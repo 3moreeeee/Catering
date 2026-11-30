@@ -43,7 +43,7 @@ public class QuoteServiceImpl implements QuoteService {
         Quote quote = quotes.findById(quoteId).orElseThrow(QuoteServiceImpl::notFound);
         // A quote that is not the caller's reads as absent rather than forbidden,
         // so the endpoint cannot be used to probe which references exist.
-        if (!admin && !quote.getPersonId().equals(personId)) throw notFound();
+        if (!admin && !java.util.Objects.equals(quote.getPersonId(), personId)) throw notFound();
         return mapper.toResponse(quote);
     }
 

@@ -188,7 +188,7 @@ public class CatalogueQueryService {
 
     public CatalogStatsResponse stats() {
         Visibility visibility = visibility();
-        CatalogQuery all = CatalogQuery.of(null, null, null, null, null, null, null, null, 0, null);
+        CatalogQuery all = CatalogQuery.of(null, null, null, null, null, null, null, 0, null);
         Map<String, Long> categories = new LinkedHashMap<>();
         for (FacetValueResponse value : facet(all, visibility, product -> product.get("categoryId"))) {
             categories.put(value.id(), value.count());
@@ -345,7 +345,7 @@ public class CatalogueQueryService {
             List<Predicate> perTerm = catalog.terms().stream()
                     .map(term -> matches(cb, query, product, term))
                     .toList();
-            where.add(catalog.anyTerm() ? cb.or(perTerm.toArray(Predicate[]::new)) : cb.and(perTerm.toArray(Predicate[]::new)));
+            where.add(cb.and(perTerm.toArray(Predicate[]::new)));
         }
         return where.toArray(Predicate[]::new);
     }

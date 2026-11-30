@@ -53,6 +53,8 @@ export class CartPage {
   readonly busy = this.cartService.loading;
   readonly error = signal('');
   readonly submitted = signal<Quote | null>(null);
+  /** The e-mail a guest's answer will go to, repeated on the confirmation. */
+  readonly sentTo = signal('');
   readonly mode = signal<'choose' | QuoteKind>('choose');
   readonly loginUrl = this.links.url('login');
   readonly catalogUrl = this.links.url('products');
@@ -60,12 +62,19 @@ export class CartPage {
   readonly lines = computed(() => this.cart()?.items ?? []);
   readonly isEmpty = computed(() => this.lines().length === 0);
 
+  /** No account is needed: a guest's panier lives in the browser. */
+  readonly guest = this.cartService.isGuest;
+  readonly cartUrl = this.links.url('cart');
+
   readonly quoteForm = this.fb.nonNullable.group({
     contactName: ['', Validators.maxLength(200)],
     companyName: ['', Validators.maxLength(180)],
+    contactEmail: ['', [Validators.email, Validators.maxLength(254)]],
     contactPhone: ['', Validators.pattern(PHONE_PATTERN)],
     deliveryCity: ['', Validators.maxLength(120)],
     message: ['', Validators.maxLength(2000)],
+    /** Honeypot: hidden from people, so only a robot fills it. */
+    website: [''],
   });
 
   constructor() {
@@ -103,18 +112,34 @@ export class CartPage {
     };
   }
 
-  /** Opens the order or quote form. An order needs a phone and a delivery city. */
+  /**
+   * Opens the order or quote form. An order needs a phone and a delivery city;
+   * a guest, who has no account to answer, gives a name, an e-mail and a phone.
+   */
   choose(kind: QuoteKind): void {
-    const { contactPhone, deliveryCity } = this.quoteForm.controls;
-    if (kind === 'ORDER') {
-      contactPhone.setValidators([Validators.required, Validators.pattern(PHONE_PATTERN)]);
-      deliveryCity.setValidators([Validators.required, Validators.maxLength(120)]);
-    } else {
-      contactPhone.setValidators(Validators.pattern(PHONE_PATTERN));
-      deliveryCity.setValidators(Validators.maxLength(120));
+    const { contactName, contactEmail, contactPhone, deliveryCity } = this.quoteForm.controls;
+    const guest = this.guest();
+    contactName.setValidators(
+      guest ? [Validators.required, Validators.maxLength(200)] : Validators.maxLength(200),
+    );
+    contactEmail.setValidators(
+      guest
+        ? [Validators.required, Validators.email, Validators.maxLength(254)]
+        : [Validators.email, Validators.maxLength(254)],
+    );
+    contactPhone.setValidators(
+      kind === 'ORDER' || guest
+        ? [Validators.required, Validators.pattern(PHONE_PATTERN)]
+        : Validators.pattern(PHONE_PATTERN),
+    );
+    deliveryCity.setValidators(
+      kind === 'ORDER'
+        ? [Validators.required, Validators.maxLength(120)]
+        : Validators.maxLength(120),
+    );
+    for (const control of [contactName, contactEmail, contactPhone, deliveryCity]) {
+      control.updateValueAndValidity();
     }
-    contactPhone.updateValueAndValidity();
-    deliveryCity.updateValueAndValidity();
     this.error.set('');
     this.mode.set(kind);
   }
@@ -157,7 +182,12 @@ export class CartPage {
     if (kind === 'choose' || this.quoteForm.invalid || this.isEmpty()) return;
     this.error.set('');
     try {
-      const quote = await this.cartService.submit({ ...this.quoteForm.getRawValue(), kind });
+      const { contactEmail, website, ...details } = this.quoteForm.getRawValue();
+      const guest = this.guest();
+      const quote = guest
+        ? await this.cartService.submitGuest({ ...details, contactEmail, website })
+        : await this.cartService.submit({ ...details, kind });
+      this.sentTo.set(guest ? contactEmail : '');
       this.submitted.set(quote);
       this.quoteForm.reset();
       this.mode.set('choose');
@@ -166,7 +196,11 @@ export class CartPage {
       const key =
         code === 'order_unpriced' || code === 'order_contact_required'
           ? `cart.order.errors.${code}`
-          : 'cart.errorSubmit';
+          : code === 'too_many_requests'
+            ? 'cart.guest.errorTooMany'
+            : code === 'product_not_found'
+              ? 'cart.guest.errorWithdrawn'
+              : 'cart.errorSubmit';
       this.error.set(this.transloco.translate(key));
     }
   }

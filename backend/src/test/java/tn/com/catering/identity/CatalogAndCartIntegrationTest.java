@@ -380,6 +380,66 @@ class CatalogAndCartIntegrationTest {
 
     // -------------------------------------------------------------------------
 
+    @Test
+    void aVisitorWithoutAnAccountCanSendTheirPanierAsAQuoteRequest() throws Exception {
+        String priced = createProduct(PRICED_PRODUCT);
+        String unpriced = createProduct(UNPRICED_PRODUCT);
+        String body = """
+                {"contactName":"Salma Ben Ali","companyName":"Clinique du Lac",
+                 "contactEmail":"Salma@Clinique.TN","contactPhone":"+216 71 000 000",
+                 "message":"Livraison à Tunis",
+                 "items":[{"productId":"%s","quantity":2},{"productId":"%s","quantity":5},
+                          {"productId":"%s","quantity":1}]}
+                """.formatted(priced, unpriced, priced);
+
+        JsonNode quote = read(mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "203.0.113.7")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.kind").value("QUOTE"))
+                .andExpect(jsonPath("$.reference").value(org.hamcrest.Matchers.startsWith("DEV-")))
+                .andExpect(jsonPath("$.contactEmail").value("salma@clinique.tn"))
+                // The repeated product became one line of three, priced by the
+                // catalogue rather than by anything the browser sent.
+                .andExpect(jsonPath("$.lines.length()").value(2))
+                .andExpect(jsonPath("$.lines[0].quantity").value(3))
+                .andExpect(jsonPath("$.totalAmount").value(268.5))
+                .andExpect(jsonPath("$.hasUnpricedLines").value(true)));
+
+        var saved = quotes.findById(java.util.UUID.fromString(quote.get("id").asText())).orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(saved.getPersonId()).isNull();
+        // And the administrators see it with the others.
+        mvc.perform(get("/api/quotes").cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].contactName").value("Salma Ben Ali"));
+    }
+
+    @Test
+    void aGuestQuoteNeedsContactDetailsAndRefusesRobotsAndFloods() throws Exception {
+        String id = createProduct(PRICED_PRODUCT);
+        String line = "[{\"productId\":\"" + id + "\",\"quantity\":1}]";
+        String valid = "{\"contactName\":\"A\",\"contactEmail\":\"a@b.tn\",\"contactPhone\":\"22 000 000\",\"items\":" + line;
+
+        mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"contactName\":\"A\",\"contactPhone\":\"22 000 000\",\"items\":" + line + "}"))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
+                        .contentType(MediaType.APPLICATION_JSON).content(valid.replace(line, "[]") + "}"))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
+                        .contentType(MediaType.APPLICATION_JSON).content(valid + ",\"website\":\"http://spam\"}"))
+                .andExpect(status().isBadRequest());
+
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.2")
+                            .contentType(MediaType.APPLICATION_JSON).content(valid + "}"))
+                    .andExpect(status().isCreated());
+        }
+        mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.2")
+                        .contentType(MediaType.APPLICATION_JSON).content(valid + "}"))
+                .andExpect(status().isTooManyRequests());
+    }
+
     private String createProduct(String body) throws Exception {
         return read(mvc.perform(post("/api/products").cookie(admin)
                 .contentType(MediaType.APPLICATION_JSON).content(body))

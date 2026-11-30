@@ -135,16 +135,19 @@ class CataloguePaginationIntegrationTest {
     }
 
     @Test
-    void browsingLeadsWithFeaturedProductsAndEveryDivision() throws Exception {
-        JsonNode items = read("/api/products").get("items");
-        List<Boolean> featured = new ArrayList<>();
-        Set<String> divisions = new HashSet<>();
-        items.forEach(item -> {
-            featured.add(item.get("featured").asBoolean());
-            divisions.add(item.get("categoryId").asText());
-        });
-        assertThat(featured.subList(0, 4)).containsOnly(true);
-        assertThat(divisions).containsExactlyInAnyOrderElementsOf(CATEGORIES);
+    void browsingKeepsEachDivisionTogetherInTheStorefrontOrder() throws Exception {
+        List<String> divisions = new ArrayList<>();
+        for (int page = 0; page < 40; page++) {
+            JsonNode items = read("/api/products?page=" + page).get("items");
+            if (items.isEmpty()) break;
+            items.forEach(item -> {
+                String division = item.get("categoryId").asText();
+                if (divisions.isEmpty() || !divisions.getLast().equals(division)) divisions.add(division);
+            });
+        }
+        // Orderable products first, then the rest: each division appears at most twice.
+        List<String> firstRun = divisions.subList(0, Math.min(divisions.size(), CATEGORIES.size()));
+        assertThat(firstRun).isEqualTo(List.of("food", "packaging", "monin", "hygiene").subList(0, firstRun.size()));
     }
 
     // --- Visibility -------------------------------------------------------------------
@@ -195,12 +198,6 @@ class CataloguePaginationIntegrationTest {
     void aSearchRanksWholeWordNameMatchesFirst() throws Exception {
         // Both names contain "p"; only one has it as a word.
         assertThat(ids(read("/api/products?q=pique%20p"))).first().isEqualTo("p-pique-p");
-    }
-
-    @Test
-    void theAssistantModeRanksAnyMatchingTerm() throws Exception {
-        JsonNode page = read("/api/products?q=cafe%20introuvable&match=any");
-        assertThat(ids(page)).first().isEqualTo("p-t-01");
     }
 
     @Test

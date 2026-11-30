@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { SHOW_PRICES } from '../../core/config/catalogue-display';
+import { SHOW_CART, SHOW_PRICES } from '../../core/config/catalogue-display';
 import { map, shareReplay, switchMap } from 'rxjs';
 import { PRODUCT_REPOSITORY } from '../../data/repositories/catalog.repository';
 import { LocalizedRouter } from '../../core/i18n/localized-router.service';
@@ -26,7 +26,6 @@ import { CATEGORIES } from '../../data/categories.data';
 import { BRANDS } from '../../data/brands.data';
 import { INDUSTRIES } from '../../data/industries.data';
 import { Product } from '../../shared/models/catalog.model';
-import { AuthService } from '../../core/auth/auth.service';
 import { CartService } from '../../core/cart/cart.service';
 import { PricingService } from '../../core/cart/pricing.service';
 import { imageKitMediaUrl } from '../../core/config/imagekit.generated';
@@ -75,7 +74,6 @@ export class ProductDetailsPage {
   private readonly pricing = inject(PricingService);
   private readonly formats = inject(ProductFormatService);
   readonly cart = inject(CartService);
-  readonly auth = inject(AuthService);
   readonly pack = inject(PackText);
 
   /** One direct slug lookup per route, shared by everything on the page that reads it. */
@@ -94,6 +92,7 @@ export class ProductDetailsPage {
   /** True until the lookup answers: the page waits rather than calling the product missing. */
   readonly loading = computed(() => !this.lookup().done);
   readonly showPrices = SHOW_PRICES;
+  readonly showCart = SHOW_CART;
   /** Set during server rendering only: lets a missing product answer 404. */
   private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
 
@@ -235,7 +234,9 @@ export class ProductDetailsPage {
     if (!point) return;
     this.addState.set('adding');
     try {
-      await this.cart.addItem(point.id, Math.max(1, this.quantity()));
+      const product = this.product();
+      if (!product) return;
+      await this.cart.addProduct(product, point, Math.max(1, this.quantity()));
       this.addState.set('added');
     } catch {
       this.addState.set('error');

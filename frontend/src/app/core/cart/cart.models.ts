@@ -100,6 +100,18 @@ export interface QuoteSubmitPayload {
   readonly kind?: QuoteKind;
 }
 
+/** What a visitor without an account sends with the panier kept in their browser. */
+export interface GuestQuotePayload {
+  readonly contactName: string;
+  readonly companyName?: string;
+  readonly contactEmail: string;
+  readonly contactPhone: string;
+  readonly deliveryCity?: string;
+  readonly message?: string;
+  /** Honeypot, hidden from people: left empty by everyone but robots. */
+  readonly website?: string;
+}
+
 /**
  * The catalogue bridge record.
  *

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { CATEGORIES } from '../app/data/assistant-knowledge';
+import { CATEGORIES } from '../app/data/categories.data';
 import { catalogueApi } from './catalogue-api';
 
 const ORIGIN = 'https://www.catering.com.tn';

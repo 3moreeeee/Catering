@@ -38,6 +38,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        // A demande de devis needs no account; the controller
+                        // throttles it and prices every line itself.
+                        .requestMatchers(HttpMethod.POST, "/api/quotes/guest").permitAll()
                         // Let Spring preserve the original 4xx/5xx response on an
                         // internal error dispatch instead of replacing it with 401.
                         .requestMatchers("/error").permitAll()

@@ -409,3 +409,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// The honeypot: out of sight and out of the tab order, still in the form.
+.cart-trap {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cart-account {
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background-color: var(--c-ivory-100);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+
+  a {
+    color: var(--c-teal-900);
+    font-weight: var(--fw-semibold);
+  }
+}

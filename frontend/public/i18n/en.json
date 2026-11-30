@@ -59,6 +59,12 @@
       "pause": "Pause slideshow",
       "play": "Resume slideshow",
       "slides": {
+        "gamme": {
+          "product": "The whole range · 4 divisions",
+          "title": "Everything for food service, in one place",
+          "cta": "Browse the catalogue",
+          "alt": "Catalogue products gathered on a counter: MONIN syrups and purées, Mayor and Thai Pride sauces, Dijona mustard, kraft packaging, cups and a hygiene mask."
+        },
         "dijona": {
           "product": "Dijona strong Dijon mustard · 200 g",
           "title": "The flavour that lifts your creations",
@@ -149,7 +155,9 @@
       "next": "Next family",
       "goToPage": "Go to page {{page}}",
       "familiesLabel": "Choose a product family",
-      "viewFamily": "See all {{count}} products"
+      "viewFamily": "See all {{count}} products",
+      "pause": "Pause the selection",
+      "play": "Resume the selection"
     },
     "offers": {
       "eyebrow": "Promotional prices",
@@ -267,12 +275,13 @@
         "lead": "A simple, polished presentation for desserts plated or to go.",
         "cta": "See the verrines",
         "alt": "Pastry bench with MONIN strawberry purée, verrines and spoons."
-      }
+      },
+      "inScene": "Products in the scene"
     },
     "quote": {
-      "title": "Need a quote?",
-      "lead": "Tell us what you need and quickly receive a professional offer.",
-      "cta": "Request a quote",
+      "title": "Build your basket",
+      "lead": "Add the products you need, send your selection and quickly receive a professional offer.",
+      "cta": "Browse the catalogue",
       "benefits": {
         "range": {
           "title": "A complete range",
@@ -287,6 +296,20 @@
           "body": "Serving businesses nationwide"
         }
       }
+    },
+    "health": {
+      "eyebrow": "Healthcare & laboratories",
+      "title": "Serving clinics and hospitals too",
+      "lead": "Single-use gloves, masks, gowns, caps and overshoes: the Hygiene division also equips healthcare facilities, laboratories and the pharmaceutical industry.",
+      "cta": "See the Hygiene range",
+      "placesLabel": "Facilities we equip",
+      "places": {
+        "clinics": "Clinics",
+        "hospitals": "Hospitals",
+        "labs": "Laboratories",
+        "pharma": "Pharmaceutical industry"
+      },
+      "productsLabel": "Products of the healthcare range"
     }
   },
   "about": {
@@ -358,11 +381,7 @@
     "showMore": "Show {{count}} more",
     "familiesLabel": "Product families",
     "familiesPrevious": "Previous families",
-    "familiesNext": "Next families",
-    "story": {
-      "title": "From our warehouse to your service",
-      "lead": "Order in the formats you need: our team confirms availability and delivery with you, anywhere in Tunisia."
-    }
+    "familiesNext": "Next families"
   },
   "product": {
     "brand": "Brand",
@@ -534,27 +553,6 @@
     "viewAll": "View all results for “{{query}}”",
     "keyboardHint": "Use arrow keys to navigate, Enter to select, Escape to close.",
     "headerPlaceholder": "Search for a product, category or pack size…"
-  },
-  "assistant": {
-    "eyebrow": "Catalogue assistant",
-    "title": "How can we help?",
-    "name": "Catering assistant",
-    "you": "You",
-    "open": "Open the assistant",
-    "close": "Close the assistant",
-    "launcher": "Need help?",
-    "welcome": "Hello! I know the Catering catalogue, brands, and solutions. Write in English, French, Tunisian, or your preferred language.",
-    "suggestionsLabel": "Suggested questions",
-    "suggestionProducts": "What products do you offer?",
-    "suggestionQuote": "How can I request a quote?",
-    "suggestionTunisian": "3andkom produits lel restaurants?",
-    "inputLabel": "Your question",
-    "placeholder": "Ask your question…",
-    "send": "Send question",
-    "thinking": "The assistant is preparing a response",
-    "error": "I can’t answer right now. Please try again or contact us directly.",
-    "rateLimited": "You’ve sent many messages. Please wait a few minutes before trying again.",
-    "disclaimer": "Availability, prices, and specifications are confirmed by our sales team."
   },
   "newsletter": {
     "title": "Newsletter",
@@ -788,7 +786,8 @@
       "companyName": "Company",
       "contactPhone": "Phone",
       "deliveryCity": "Delivery city",
-      "message": "Details (lead times, quantities, packaging…)"
+      "message": "Details (lead times, quantities, packaging…)",
+      "contactEmail": "E-mail"
     },
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
@@ -815,6 +814,15 @@
       "title": "Buying in large quantities?",
       "lead": "For large volumes, ask our sales team for a tailored offer.",
       "cta": "Request a quote"
+    },
+    "quoteLead": "Send your selection: the sales team replies with a detailed quote.",
+    "guest": {
+      "lead": "No account needed: leave your details and our sales team will reply with an offer.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "sentTo": "We will reply to {{email}}.",
+      "errorTooMany": "Too many requests from this connection. Try again in an hour or call us.",
+      "errorWithdrawn": "A product in your basket is no longer in the catalogue: remove it and try again."
     }
   },
   "dashboard": {

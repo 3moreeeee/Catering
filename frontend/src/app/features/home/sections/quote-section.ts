@@ -32,7 +32,7 @@ const BENEFITS: readonly Benefit[] = [
         <section class="quote" aria-labelledby="home-quote-title">
           <svg class="quote__icon" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
             <path
-              d="M9 4h6v3H9V4Zm-2 1.5H5v15h14v-15h-2M8 12l1.2 1.2L11.5 11M8 17l1.2 1.2 2.3-2.2M14 12.5h2.5M14 17.5h2.5"
+              d="M3 9.5h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 9.5ZM7.5 9.5l3-5.5M16.5 9.5l-3-5.5M9 13.5v3.5M12 13.5v3.5M15 13.5v3.5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.2"
@@ -44,7 +44,7 @@ const BENEFITS: readonly Benefit[] = [
             <h2 id="home-quote-title">{{ t('home.quote.title') }}</h2>
             <p>{{ t('home.quote.lead') }}</p>
           </div>
-          <a class="btn btn--lg quote__cta" [routerLink]="to('contact')">
+          <a class="btn btn--lg quote__cta" [routerLink]="to('products')">
             {{ t('home.quote.cta') }} <span aria-hidden="true">›</span>
           </a>
         </section>

@@ -93,6 +93,20 @@
   align-items: flex-start;
   gap: var(--sp-3);
   padding: var(--sp-6) var(--gutter) var(--sp-5);
+  // Only the photographs cross-fade. The leaving title goes out at once and
+  // the new one comes in after it, so two titles never show through each
+  // other (on a phone they sit on the same plain background).
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease-out);
+
+  .is-active > & {
+    opacity: 1;
+    transition: opacity var(--d-slow) var(--ease-out) var(--d-fast);
+  }
+
+  @include motion-reduce {
+    transition: none;
+  }
 
   @include bp(sm) {
     @include bp-down(lg) {
@@ -125,7 +139,7 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  background-color: var(--tone);
+  background-color: var(--tone, var(--c-teal-900));
 }
 
 .slide__title {

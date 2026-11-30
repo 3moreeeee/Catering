@@ -1,41 +1,59 @@
 <ng-container *transloco="let t">
-  <section class="vitrine" aria-labelledby="home-sectors-title">
-    <div class="container vitrine__inner">
+  <section
+    class="vitrine"
+    aria-labelledby="home-sectors-title"
+    (focusin)="onFocusIn($event)"
+    (focusout)="onFocusOut($event)"
+  >
+    <div class="container--wide vitrine__inner">
       <header class="vitrine__head">
         <h2 id="home-sectors-title" class="vitrine__title">{{ t('home.sectors.heading') }}</h2>
 
-        <div class="vitrine__tabs" role="tablist" [attr.aria-label]="t('home.sectors.listLabel')">
-          @for (scene of scenes; track scene.key) {
+        <div
+          class="vitrine__tabs"
+          role="tablist"
+          aria-orientation="vertical"
+          [attr.aria-label]="t('home.sectors.listLabel')"
+        >
+          @for (scene of scenes; track scene.key; let i = $index) {
             <button
               type="button"
               role="tab"
               class="vitrine__tab"
               [id]="'scene-tab-' + scene.key"
               [class.is-active]="activeKey() === scene.key"
+              [class.is-timing]="activeKey() === scene.key && autoplaying()"
+              [style.--autoplay-ms]="autoplayMs + 'ms'"
               [attr.aria-selected]="activeKey() === scene.key"
               [attr.tabindex]="activeKey() === scene.key ? 0 : -1"
               aria-controls="scene-panel"
               (click)="select(scene.key)"
               (keydown)="onTabKeydown($event)"
             >
-              {{ t(scene.copy + '.title') }}
+              <span class="vitrine__num" aria-hidden="true">{{ '0' + (i + 1) }}</span>
+              <span class="vitrine__label">{{ t(scene.copy + '.title') }}</span>
             </button>
           }
         </div>
       </header>
 
-      <div id="scene-panel" role="tabpanel" [attr.aria-labelledby]="'scene-tab-' + current().key">
-        <div class="stage">
+      <div
+        id="scene-panel"
+        class="vitrine__scene"
+        role="tabpanel"
+        [attr.aria-labelledby]="'scene-tab-' + current().key"
+      >
+        <div class="stage" (mouseenter)="setHovered(true)" (mouseleave)="setHovered(false)">
           <!-- All four stay stacked so a change of trade cross-fades without a wait. -->
           @for (scene of scenes; track scene.key) {
             <img
               class="stage__image"
               [class.is-active]="activeKey() === scene.key"
-              [src]="'/img/home/vitrine/v3/' + scene.image + '.webp'"
+              [src]="'/img/home/vitrine/v5/' + scene.image + '.webp'"
               [attr.srcset]="
-                '/img/home/vitrine/v3/' +
+                '/img/home/vitrine/v5/' +
                 scene.image +
-                '-1000.webp 1000w, /img/home/vitrine/v3/' +
+                '-1000.webp 1000w, /img/home/vitrine/v5/' +
                 scene.image +
                 '.webp 1800w'
               "
@@ -125,13 +143,44 @@
             </li>
           }
         </ul>
+      </div>
 
-        <div class="vitrine__foot">
-          <p>{{ t(current().copy + '.lead') }}</p>
-          <a class="vitrine__cta" [routerLink]="to('products')" [queryParams]="current().params">
-            {{ t(current().copy + '.cta') }}
-          </a>
-        </div>
+      <div class="vitrine__foot">
+        <p class="vitrine__lead">{{ t(current().copy + '.lead') }}</p>
+
+        <!-- The scene's products in a row: pointing at one opens it on the photograph. -->
+        @if (placed().length) {
+          <ul class="vitrine__thumbs" [attr.aria-label]="t('home.sectors.inScene')">
+            @for (spot of placed(); track spot.slug) {
+              <li>
+                <a
+                  class="vitrine__thumb"
+                  [class.is-open]="openSlug() === spot.slug"
+                  [routerLink]="link(spot.product)"
+                  [attr.aria-label]="spot.product.name | localized"
+                  (mouseenter)="openSlug.set(spot.slug)"
+                  (focus)="openSlug.set(spot.slug)"
+                >
+                  <span class="thumb" [class.is-measured]="fit(spot.product).measured">
+                    <img
+                      [src]="spot.product.images[0]?.src"
+                      [style.--fit-scale]="fit(spot.product).scale"
+                      [style.--fit-shift]="fit(spot.product).shift + '%'"
+                      alt=""
+                      width="64"
+                      height="64"
+                      loading="lazy"
+                    />
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+        <a class="vitrine__cta" [routerLink]="to('products')" [queryParams]="current().params">
+          {{ t(current().copy + '.cta') }}
+          <span class="vitrine__arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>

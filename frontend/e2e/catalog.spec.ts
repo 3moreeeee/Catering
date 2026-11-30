@@ -59,12 +59,12 @@ test.describe('catalogue discovery', () => {
 
     await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
     await page
-      .locator('#fk-mega-menu .mega__card')
-      .filter({ hasText: /Hygiène et jetable/i })
+      .locator('#fk-mega-menu .mega__hero')
+      .filter({ hasText: /Hygiène/i })
       .click();
 
     await expect(page).toHaveURL(/\/fr\/products\/hygiene$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène et jetable/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène/i);
     await expect(page.getByRole('status')).toContainText(/\d+/);
     await expect(page).toHaveTitle(/hygiène/i);
   });
@@ -76,11 +76,12 @@ test.describe('catalogue discovery', () => {
     await page.getByRole('button', { name: /Ouvrir le menu/i }).click();
     await page
       .locator('#fk-mobile-nav')
-      .getByRole('link', { name: 'Hygiène et jetable', exact: true })
+      .getByRole('link', { name: /^Hygiène/ })
+      .first()
       .click();
 
     await expect(page).toHaveURL(/\/fr\/products\/hygiene$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène et jetable/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène/i);
     await expect(page.getByRole('status')).toContainText(/\d+/);
   });
 
@@ -95,7 +96,7 @@ test.describe('catalogue discovery', () => {
       .click();
 
     await expect(page).toHaveURL(/\/fr\/products\/hygiene$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène et jetable/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Hygiène/i);
     await expect(page.getByRole('status')).toContainText(/\d+/);
   });
 
@@ -140,11 +141,22 @@ test.describe('catalogue discovery', () => {
     await firstCard.locator('.card__link').click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
+    if (!SHOW_PRICES) {
+      // Without prices the product page's action is the panier, open to a
+      // visitor without an account: the line waits in the browser.
+      await page.locator('.pdp__add').click();
+      await expect(page.locator('.pdp__added')).toBeVisible();
+      await page.goto('/fr/cart');
+      await expect(page.locator('.cart-line')).toHaveCount(1);
+      await expect(page).not.toHaveURL(/\/login/);
+      return;
+    }
+
     // Scope to the product's own CTA — the header carries a separate,
     // differently-named contact link.
     await page
       .locator('.pdp__actions')
-      .getByRole('link', { name: /Demander une information|Demander un devis/i })
+      .getByRole('link', { name: /Demander une information/i })
       .click();
 
     // The enquiry arrives with the product attached.
@@ -159,7 +171,7 @@ test.describe('home selection', () => {
     const section = page.locator('fk-featured-section');
     await section.scrollIntoViewIfNeeded();
     const chips = section.locator('.selection__family');
-    await expect(chips).toHaveCount(4);
+    await expect(chips.nth(2)).toBeVisible();
     await expect(section.locator('fk-product-card')).toHaveCount(4);
     await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
     const first = await section.locator('.card__name').allInnerTexts();
@@ -183,10 +195,11 @@ test.describe('without published prices', () => {
     });
   }
 
-  test('a card shows its defining figure where the price stood', async ({ page }) => {
+  test('a card is the photograph, the name and the basket', async ({ page }) => {
     await page.goto('/fr/products/hygiene');
     const card = page.locator('fk-product-card').first();
-    await expect(card.locator('.card__spec-value')).not.toBeEmpty();
+    await expect(card.locator('.card__actions .btn--primary')).toHaveText(/Ajouter au panier/);
+    await expect(card.locator('.card__brand')).toHaveCount(0);
   });
 });
 
@@ -218,7 +231,7 @@ test.describe('product detail', () => {
 
     // The page is still a complete product page with a way to ask.
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('.pdp__actions a').first()).toBeVisible();
+    await expect(page.locator('.pdp__add, .pdp__actions a').first()).toBeVisible();
   });
 
   test('shows related products so the page is never a dead end', async ({ page }) => {

@@ -74,19 +74,9 @@
     mask-image: linear-gradient(to right, transparent var(--fade), #000 calc(var(--fade) + 4%));
   }
 
-  // Where each scene's wall ends, so the fade hides that edge exactly.
-  --fade: 30%;
-  --zoom: 1.4286; // 1 / (1 - fade)
-
-  &[data-scene='monin'] {
-    --fade: 39.6%;
-    --zoom: 1.6556;
-  }
-
-  &[data-scene='hygiene'] {
-    --fade: 37.6%;
-    --zoom: 1.6026;
-  }
+  // Every scene keeps its products right of 40%, so one fade fits them all.
+  --fade: 36%;
+  --zoom: 1.5625; // 1 / (1 - fade)
 }
 
 .hero__inner {
@@ -670,73 +660,6 @@
   grid-template-columns: 1fr;
   grid-auto-rows: auto;
   gap: var(--sp-3);
-}
-
-// A pause in the list: the company itself, between two runs of products.
-.story {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-block-size: clamp(20rem, 28vw, 26rem);
-  margin-block: clamp(var(--sp-6), 3vw, var(--sp-10));
-  overflow: hidden;
-  border-radius: var(--r-md);
-  background-color: var(--c-orange-600);
-  color: var(--c-white);
-
-  &::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(to right, var(--c-orange-600) 28%, transparent 68%);
-  }
-}
-
-.story__image {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 80% 18%;
-}
-
-.story__text {
-  max-inline-size: 30rem;
-  padding: clamp(var(--sp-6), 4vw, var(--sp-12));
-
-  h2 {
-    @include display(clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem));
-    margin: 0 0 var(--sp-3);
-    color: inherit;
-  }
-
-  p {
-    margin: 0 0 var(--sp-5);
-    font-size: var(--fs-body);
-    line-height: var(--lh-snug);
-  }
-}
-
-.story__cta {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--tap-min);
-  padding-inline: var(--sp-6);
-  border-radius: var(--r-sm);
-  background-color: var(--c-white);
-  color: var(--c-teal-900);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  text-decoration: none;
-
-  &:focus-visible {
-    outline: 2px solid var(--c-white);
-    outline-offset: 2px;
-  }
 }
 
 .catalog__empty {

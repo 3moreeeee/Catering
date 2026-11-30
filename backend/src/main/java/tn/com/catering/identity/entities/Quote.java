@@ -50,7 +50,8 @@ public class Quote {
     @Column(nullable = false, length = 32)
     private String reference;
 
-    @Column(name = "person_id", nullable = false)
+    /** The buyer's account; null for a demande de devis sent without one. */
+    @Column(name = "person_id")
     private UUID personId;
 
     @Column(name = "contact_email", nullable = false, length = 254)

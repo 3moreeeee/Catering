@@ -12,7 +12,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { LocalizedRouter } from '../../../core/i18n/localized-router.service';
 import {
   CATEGORY_REPOSITORY,
@@ -22,8 +22,8 @@ import { CategoryId, Product } from '../../../shared/models/catalog.model';
 import { LocalizedTextPipe } from '../../../shared/pipes/localized-text.pipe';
 import { HERO_SLIDES, HeroSlide } from './hero-slides';
 
-/** Each banner holds 3.5 s: quick enough to show the whole range in one visit. */
-const AUTOPLAY_MS = 3500;
+/** Each banner holds 2 s: the whole range passes in one short visit. */
+const AUTOPLAY_MS = 2000;
 const SWIPE_THRESHOLD_PX = 48;
 
 /**
@@ -57,7 +57,9 @@ export class HeroSection implements OnDestroy {
   /** Null for a slug the catalogue no longer has; empty until the lookups answer. */
   private readonly productRepo = inject(PRODUCT_REPOSITORY);
   private readonly products = toSignal(
-    forkJoin(HERO_SLIDES.map((s) => this.productRepo.byProductSlug(s.productSlug))),
+    forkJoin(
+      HERO_SLIDES.map((s) => (s.productSlug ? this.productRepo.byProductSlug(s.productSlug) : of(null))),
+    ),
     { initialValue: [] as (Product | null)[] },
   );
 
@@ -161,6 +163,7 @@ export class HeroSection implements OnDestroy {
 
   /** The product page, or its division when the catalogue no longer lists the product. */
   slideLink(slide: HeroSlide, index: number): string[] {
+    if (!slide.categoryId || !slide.productSlug) return this.to('products');
     const missing = this.products()[index] === null;
     return this.to(
       missing

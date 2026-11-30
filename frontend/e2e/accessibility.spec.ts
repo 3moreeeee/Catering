@@ -95,14 +95,15 @@ test.describe('accessibility guarantees', () => {
 
     const heading = page.locator('.slide.is-active h2');
     await expect(heading).toHaveCount(1);
-    await expect(heading).toContainText('Le goût qui relève');
+    // The whole range opens the carousel, then the product banners.
+    await expect(heading).toContainText('Tout pour la restauration');
 
     await page.getByRole('button', { name: 'Diapositive suivante' }).focus();
     await page.keyboard.press('Enter');
-    await expect(heading).toContainText('L’essentiel des pauses');
+    await expect(heading).toContainText('Le goût qui relève');
 
     // A slide that is not showing must not be reachable.
-    await expect(page.locator('.slide[inert]')).toHaveCount(7);
+    await expect(page.locator('.slide[inert]')).toHaveCount(8);
   });
 
   test('the hero carousel advances by itself and stops when paused', async ({ page }, testInfo) => {
@@ -112,7 +113,7 @@ test.describe('accessibility guarantees', () => {
 
     // It moves on from the first banner without any click.
     const heading = page.locator('.slide.is-active h2');
-    await expect(heading).not.toContainText('Le goût qui relève', { timeout: 9_000 });
+    await expect(heading).not.toContainText('Tout pour la restauration', { timeout: 9_000 });
 
     // Paused, it stays on whichever banner is showing.
     await page.getByRole('button', { name: 'Mettre le défilement en pause' }).click();
@@ -125,6 +126,8 @@ test.describe('accessibility guarantees', () => {
   test('the showcase links real products and switches trade from the keyboard', async ({
     page,
   }) => {
+    // The vitrine turns on its own; reduced motion holds it so each step is checked in turn.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/fr');
     await page.waitForLoadState('networkidle');
 
@@ -141,7 +144,7 @@ test.describe('accessibility guarantees', () => {
     });
     await expect(section.locator('.pin__card').first()).toHaveAttribute(
       'href',
-      '/fr/products/food/vinto-mayonnaise-mayor-350-ml-384',
+      /^\/fr\/products\/[^/]+\/mayonnaise-mayor-riche-cremeuse-350-ml$/,
       { timeout: 15_000 },
     );
 
@@ -155,7 +158,7 @@ test.describe('accessibility guarantees', () => {
     await expect(cta).toHaveAttribute('href', '/fr/products?q=verrine');
     await expect(section.locator('.pin__card').first()).toHaveAttribute(
       'href',
-      '/fr/products/monin/monin-puree-fraise-1l-268',
+      /^\/fr\/products\/[^/]+\/verrine-cube-100-ml$/,
       { timeout: 15_000 },
     );
   });

@@ -4,6 +4,7 @@ import java.util.UUID;
 import tn.com.catering.identity.DTO.CartItemQuantityRequest;
 import tn.com.catering.identity.DTO.CartItemRequest;
 import tn.com.catering.identity.DTO.CartResponse;
+import tn.com.catering.identity.DTO.GuestQuoteRequest;
 import tn.com.catering.identity.DTO.QuoteResponse;
 import tn.com.catering.identity.DTO.QuoteSubmitRequest;
 
@@ -26,4 +27,11 @@ public interface CartService {
 
     /** Freezes the panier into a demande de devis and opens a fresh cart. */
     QuoteResponse submit(UUID personId, QuoteSubmitRequest request);
+
+    /**
+     * A demande de devis sent without an account, from the panier the visitor
+     * kept in their browser. The lines are priced from the catalogue here, never
+     * from the request.
+     */
+    QuoteResponse submitGuest(GuestQuoteRequest request);
 }

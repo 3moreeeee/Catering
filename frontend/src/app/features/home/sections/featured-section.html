@@ -1,5 +1,11 @@
 <ng-container *transloco="let t">
-  <section class="selection container" aria-labelledby="home-selection-title">
+  <section
+    class="selection container"
+    aria-labelledby="home-selection-title"
+    [style.--autoplay-ms]="autoplayMs + 'ms'"
+    (focusin)="onFocusIn($event)"
+    (focusout)="onFocusOut($event)"
+  >
     <header class="selection__head">
       <h2 id="home-selection-title" class="selection__title">{{ t('home.featured.heading') }}</h2>
       <a class="selection__all" [routerLink]="to('products')">
@@ -8,26 +14,49 @@
     </header>
 
     @if (current(); as family) {
-      <div
-        class="selection__families"
-        role="group"
-        [attr.aria-label]="t('home.featured.familiesLabel')"
-      >
-        @for (item of families(); track item.id; let i = $index) {
-          <button
-            type="button"
-            class="selection__family"
-            [attr.data-tone]="item.category"
-            [class.is-active]="i === active()"
-            [attr.aria-pressed]="i === active()"
-            (click)="select(i)"
-          >
-            {{ item.label | localized }}
-          </button>
-        }
+      <div class="selection__bar">
+        <div
+          #chips
+          class="selection__families"
+          role="group"
+          [attr.aria-label]="t('home.featured.familiesLabel')"
+        >
+          @for (item of families(); track item.id; let i = $index) {
+            <button
+              type="button"
+              class="selection__family"
+              [attr.data-tone]="item.category"
+              [class.is-active]="i === active()"
+              [class.is-timing]="i === active() && autoplaying()"
+              [attr.aria-pressed]="i === active()"
+              (click)="select(i)"
+            >
+              {{ item.label | localized }}
+            </button>
+          }
+        </div>
+        <button
+          type="button"
+          class="selection__pause"
+          [attr.aria-label]="userPaused() ? t('home.featured.play') : t('home.featured.pause')"
+          [attr.aria-pressed]="userPaused()"
+          (click)="togglePause()"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            @if (userPaused()) {
+              <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+            } @else {
+              <path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" />
+            }
+          </svg>
+        </button>
       </div>
 
-      <div class="selection__row">
+      <div
+        class="selection__row"
+        (mouseenter)="setHovered(true)"
+        (mouseleave)="setHovered(false)"
+      >
         <button
           type="button"
           class="selection__arrow"
@@ -37,7 +66,8 @@
           <span aria-hidden="true">‹</span>
         </button>
 
-        <ul class="selection__track" aria-live="polite">
+        <!-- Announced only when the visitor changes the family, not on every turn. -->
+        <ul class="selection__track" [attr.aria-live]="autoplaying() ? 'off' : 'polite'">
           @for (product of family.products; track product.id; let i = $index) {
             <li class="selection__item" [style.--i]="i">
               <fk-product-card [product]="product" />
@@ -60,7 +90,7 @@
           class="selection__family-link"
           [attr.data-tone]="family.category"
           [routerLink]="familyLink(family)"
-          [queryParams]="{ sub: familySub(family) }"
+          [queryParams]="familyQuery(family)"
         >
           {{ t('home.featured.viewFamily', { count: family.total }) }}
           <strong>{{ family.label | localized }}</strong>

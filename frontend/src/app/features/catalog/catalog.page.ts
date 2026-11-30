@@ -30,9 +30,6 @@ import { uniformImageFit } from '../../shared/utils/product-image-fit';
 import { LocalizedTextPipe } from '../../shared/pipes/localized-text.pipe';
 import { CATEGORIES, parentSubcategory } from '../../data/categories.data';
 
-/** Products shown before the banner: two rows of four. */
-const STORY_AFTER = 8;
-
 /** One category of the shelf above the grid. */
 interface FamilyChip {
   readonly id: string;
@@ -132,18 +129,6 @@ export class CatalogPage {
       (query.brands?.length ?? 0) + (query.industries?.length ?? 0) + (query.sizes?.length ?? 0)
     );
   });
-
-  /** The company's banner opens page one of the grid, once two rows are on screen. */
-  readonly showStory = computed(
-    () =>
-      this.store.page() === 1 &&
-      this.store.view() === 'grid' &&
-      this.store.products().length > STORY_AFTER,
-  );
-  readonly leadingProducts = computed(() =>
-    this.showStory() ? this.store.products().slice(0, STORY_AFTER) : this.store.products(),
-  );
-  readonly remainingProducts = computed(() => this.store.products().slice(STORY_AFTER));
 
   fitOf(image: ProductImage) {
     return uniformImageFit(image);

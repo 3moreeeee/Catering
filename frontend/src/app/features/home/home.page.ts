@@ -10,6 +10,7 @@ import { HeroSection } from './sections/hero-section';
 import { OffersSection } from './sections/offers-section';
 import { QuoteSection } from './sections/quote-section';
 import { SectorsSection } from './sections/sectors-section';
+import { HealthSection } from './sections/health-section';
 import { SHOW_PRICES } from '../../core/config/catalogue-display';
 
 /**
@@ -26,6 +27,7 @@ import { SHOW_PRICES } from '../../core/config/catalogue-display';
     SectorsSection,
     FeaturedSection,
     OffersSection,
+    HealthSection,
     BrandsSection,
     QuoteSection,
     TranslocoDirective,
@@ -42,6 +44,12 @@ import { SHOW_PRICES } from '../../core/config/catalogue-display';
 
       @defer (on viewport; hydrate on viewport) {
         <fk-featured-section />
+      } @placeholder {
+        <div class="defer-ph defer-ph--lg"></div>
+      }
+
+      @defer (on viewport; hydrate on viewport) {
+        <fk-health-section />
       } @placeholder {
         <div class="defer-ph defer-ph--lg"></div>
       }

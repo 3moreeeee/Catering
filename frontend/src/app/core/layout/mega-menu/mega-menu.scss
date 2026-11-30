@@ -20,8 +20,8 @@
 
 .mega__panel {
   position: relative;
-  // The full tree (Emballage alone has 7 categories and 29 sub-categories)
-  // can be taller than a laptop screen: the panel scrolls, the page does not.
+  // Emballage alone has seven families: on a short laptop screen the panel
+  // scrolls, the page does not.
   max-block-size: calc(100dvh - var(--header-h, 4rem));
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -29,8 +29,12 @@
   border-bottom: 1px solid var(--c-ivory-200);
   box-shadow: var(--e-3);
 
-  @include motion-safe {
-    animation: mega-in var(--d-base) var(--ease-out);
+  // Declared outside @media on purpose: Angular renames a component's
+  // @keyframes and only rewrites the references it finds outside @media.
+  animation: mega-in var(--d-base) var(--ease-out);
+
+  @include motion-reduce {
+    animation: none;
   }
 }
 
@@ -41,125 +45,263 @@
   }
 }
 
+.mega__inner {
+  padding-block: var(--sp-6) var(--sp-5);
+}
+
 .mega__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// Four aisles in one run, separated by a rule and marked by their colour.
+// Each division is a soft card tinted with its colour.
 .mega__col {
-  position: relative;
-  padding: var(--sp-6) var(--sp-5) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid color-mix(in oklab, var(--tone) 16%, transparent);
+  border-radius: var(--r-lg);
+  background-color: color-mix(in oklab, var(--tone) 5%, var(--c-white));
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 0;
-    block-size: 3px;
-    background-color: var(--tone);
+  animation: mega-col-in 0.4s var(--ease-out) both;
+
+  @for $i from 1 through 4 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 50}ms;
+    }
   }
 
-  & + & {
-    border-inline-start: 1px solid var(--c-ivory-200);
+  @include motion-reduce {
+    animation: none;
   }
 }
 
-.mega__card {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  color: var(--c-teal-900);
+@keyframes mega-col-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+// The division's products on the right, its name on a band of its colour on
+// the left, so the name never sits on top of a product.
+.mega__hero {
+  position: relative;
+  display: block;
+  block-size: 8.75rem;
+  overflow: hidden;
+  border-radius: calc(var(--r-lg) - 4px);
+  background-color: color-mix(in oklab, var(--tone) 10%, var(--c-white));
+  color: var(--c-white);
   text-decoration: none;
 
   @include focusable;
 
-  &:hover .mega__title {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--tone) 94%, black) 0%,
+        color-mix(in oklab, var(--tone) 80%, transparent) 26%,
+        transparent 48%
+      ),
+      linear-gradient(to top, color-mix(in oklab, var(--tone) 45%, transparent), transparent 40%);
+  }
+
+  &:hover .mega__image {
+    transform: scale(1.05);
+  }
+
+  &:hover .mega__go {
+    transform: translateX(3px);
+    background-color: var(--c-white);
+    color: var(--tone);
   }
 }
 
 .mega__image {
-  flex: none;
-  inline-size: 72px;
-  block-size: 58px;
-  border-radius: var(--r-xs);
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
+  object-position: right center;
+  transition: transform 0.5s var(--ease-out);
 }
 
-.mega__heading {
+// The second and third pictures fade in over the first in turn, four seconds
+// each, and the four divisions turn a little apart rather than all at once.
+// Without motion the first picture stays.
+.mega__image--turn {
+  opacity: 0;
+
+  // Declared outside @media on purpose: Angular renames a component's
+  // @keyframes and only rewrites the references it finds outside @media.
+  animation: mega-turn-2 12s linear calc(var(--col, 0) * 0.7s) infinite;
+
+  &[data-turn='3'] {
+    animation: mega-turn-3 12s linear calc(var(--col, 0) * 0.7s) infinite;
+  }
+
+  @include motion-reduce {
+    &,
+    &[data-turn='3'] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes mega-turn-2 {
+  0%,
+  28% {
+    opacity: 0;
+  }
+  34%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mega-turn-3 {
+  0%,
+  61% {
+    opacity: 0;
+  }
+  67%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.mega__hero-text {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--sp-4);
+  inset-block-end: var(--sp-3);
+  max-inline-size: 46%;
   display: grid;
   gap: 2px;
-  min-inline-size: 0;
 }
 
 .mega__title {
   font-family: var(--font-display);
-  font-size: var(--fs-body);
+  font-size: clamp(1.05rem, 0.7rem + 0.6vw, var(--fs-h4));
+  hyphens: manual;
   font-weight: var(--fw-semibold);
   line-height: var(--lh-snug);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.25);
 }
 
 .mega__count {
-  color: var(--text-muted);
   font-size: var(--fs-xs);
-}
-
-.mega__subs {
-  display: grid;
-  margin: var(--sp-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mega__sub {
-  display: block;
-  padding-block: 0.375rem 0.125rem;
-  color: var(--c-teal-900);
-  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  text-decoration: none;
-
-  @include focusable;
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
+  opacity: 0.92;
 }
 
-// Sub-categories run on as a compact line under their category, so the
-// whole tree fits in a column instead of one link per row.
-.mega__leaves {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.125rem 0.625rem;
-  margin: 0 0 0.375rem;
+.mega__go {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--sp-4);
+  inset-block-start: var(--sp-3);
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1.5px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  font-weight: var(--fw-bold);
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    background-color var(--d-fast) var(--ease-out),
+    color var(--d-fast) var(--ease-out);
+}
+
+// Families: a round product photograph, the name, a chevron.
+.mega__families {
+  display: grid;
+  gap: 2px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-// Every sub-category of the category is still empty.
-.mega__leaves:empty {
-  display: none;
-}
-
-.mega__leaf {
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
+.mega__family {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--tap-min);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   text-decoration: none;
+  transition: background-color var(--d-fast) var(--ease-out);
 
   @include focusable;
 
   &:hover {
-    color: var(--c-teal-900);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    background-color: var(--c-white);
+
+    .mega__thumb {
+      box-shadow: 0 0 0 2px var(--tone);
+    }
+
+    .mega__chev {
+      opacity: 1;
+      transform: translateX(2px);
+    }
   }
+}
+
+.mega__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--c-white);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--tone) 20%, transparent);
+  transition: box-shadow var(--d-fast) var(--ease-out);
+
+  img {
+    inline-size: 78%;
+    block-size: 78%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+}
+
+.mega__family-name {
+  flex: 1;
+  min-inline-size: 0;
+  line-height: var(--lh-snug);
+}
+
+.mega__chev {
+  color: var(--tone);
+  font-size: 1.25rem;
+  line-height: 1;
+  opacity: 0.45;
+  transition:
+    opacity var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
 }
 
 .mega__foot {
@@ -167,18 +309,23 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding-block: var(--sp-3) var(--sp-4);
-  border-block-start: 1px solid var(--c-ivory-200);
+  margin-block-start: var(--sp-5);
 }
 
-.mega__quote {
+.mega__brands {
   display: inline-flex;
   align-items: center;
+  gap: var(--sp-2);
   min-block-size: var(--tap-min);
   color: var(--c-teal-900);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 
   @include focusable;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }

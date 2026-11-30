@@ -4,7 +4,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { CatalogStats } from '../../catalog/catalog-stats.service';
 import { LocalizedRouter } from '../../i18n/localized-router.service';
 import { LocalizedTextPipe } from '../../../shared/pipes/localized-text.pipe';
-import { Category } from '../../../shared/models/catalog.model';
+import { Category, Subcategory } from '../../../shared/models/catalog.model';
+import { familyImage } from '../../../features/catalog/family-images';
 
 /**
  * Desktop products mega menu.
@@ -29,6 +30,23 @@ export class MegaMenu {
 
   private readonly links = inject(LocalizedRouter);
   readonly stats = inject(CatalogStats);
+
+  /**
+   * Pictures per division, composed from the catalogue's own cut-out product
+   * photographs (public/img/home/menu/{division}-{n}.webp).
+   */
+  readonly pictures = [1, 2, 3] as const;
+
+  /** A real product photograph for the family, or for its first sub-family that has one. */
+  thumb(sub: Subcategory): string | null {
+    const own = familyImage(sub.id);
+    if (own) return own.src;
+    for (const child of sub.children ?? []) {
+      const image = familyImage(child.id);
+      if (image) return image.src;
+    }
+    return null;
+  }
 
   to(path: string): string[] {
     return this.links.path(path);

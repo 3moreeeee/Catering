@@ -9,12 +9,6 @@
 
       @if (!auth.loaded()) {
         <p class="cart-status">{{ t('common.loading') }}</p>
-      } @else if (!auth.authenticated()) {
-        <div class="cart-card cart-empty">
-          <h2>{{ t('cart.signInTitle') }}</h2>
-          <p>{{ t('cart.signInLead') }}</p>
-          <a class="btn btn--primary" [routerLink]="loginUrl">{{ t('nav.login') }}</a>
-        </div>
       } @else if (submitted(); as quote) {
         <div class="cart-card cart-confirmation" role="status">
           <span class="cart-confirmation__icon" aria-hidden="true">
@@ -28,7 +22,10 @@
           } @else {
             <h2>{{ t('cart.submittedTitle') }}</h2>
             <p>{{ t('cart.submittedLead', { reference: quote.reference }) }}</p>
-            @if (quote.hasUnpricedLines) {
+            @if (sentTo()) {
+              <p class="cart-note">{{ t('cart.guest.sentTo', { email: sentTo() }) }}</p>
+            }
+            @if (showPrices && quote.hasUnpricedLines) {
               <p class="cart-note">{{ t('cart.submittedPartial') }}</p>
             }
           }
@@ -190,18 +187,31 @@
                   }
                 }
 
-                <div class="cart-bulk">
-                  <strong>{{ t('cart.bulk.title') }}</strong>
-                  <p>{{ t('cart.bulk.lead') }}</p>
+                @if (showPrices) {
+                  <div class="cart-bulk">
+                    <strong>{{ t('cart.bulk.title') }}</strong>
+                    <p>{{ t('cart.bulk.lead') }}</p>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--block"
+                      [disabled]="busy()"
+                      (click)="choose('QUOTE')"
+                    >
+                      {{ t('cart.bulk.cta') }}
+                    </button>
+                  </div>
+                } @else {
+                  <!-- Without prices the selection leaves as a quote: the one main action. -->
+                  <p class="cart-lead">{{ t('cart.quoteLead') }}</p>
                   <button
                     type="button"
-                    class="btn btn--secondary btn--block"
+                    class="btn btn--primary btn--lg btn--block"
                     [disabled]="busy()"
                     (click)="choose('QUOTE')"
                   >
                     {{ t('cart.bulk.cta') }}
                   </button>
-                </div>
+                }
               } @else {
                 <button type="button" class="cart-back" (click)="back()">
                   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -215,22 +225,53 @@
                   <p class="cart-lead">{{ t('cart.order.lead') }}</p>
                 } @else {
                   <h2>{{ t('cart.requestTitle') }}</h2>
-                  <p class="cart-lead">{{ t('cart.requestLead') }}</p>
+                  <p class="cart-lead">
+                    {{ guest() ? t('cart.guest.lead') : t('cart.requestLead') }}
+                  </p>
+                  @if (guest()) {
+                    <p class="cart-account">
+                      {{ t('cart.guest.haveAccount') }}
+                      <a [routerLink]="loginUrl" [queryParams]="{ returnUrl: cartUrl }">{{
+                        t('cart.guest.signIn')
+                      }}</a>
+                    </p>
+                  }
                 }
 
                 <form class="cart-form" [formGroup]="quoteForm" (ngSubmit)="submit()">
                   <div class="field">
-                    <label class="field__label" for="cart-name">{{
-                      t('cart.fields.contactName')
-                    }}</label>
+                    <label class="field__label" for="cart-name"
+                      >{{ t('cart.fields.contactName') }}
+                      @if (guest()) {
+                        <span class="field__required" aria-hidden="true">*</span>
+                      }
+                    </label>
                     <input
                       id="cart-name"
                       class="control"
                       type="text"
                       formControlName="contactName"
                       autocomplete="name"
+                      [attr.aria-required]="guest()"
                     />
                   </div>
+                  @if (guest()) {
+                    <div class="field">
+                      <label class="field__label" for="cart-email"
+                        >{{ t('cart.fields.contactEmail') }}
+                        <span class="field__required" aria-hidden="true">*</span>
+                      </label>
+                      <input
+                        id="cart-email"
+                        class="control"
+                        type="email"
+                        formControlName="contactEmail"
+                        autocomplete="email"
+                        inputmode="email"
+                        aria-required="true"
+                      />
+                    </div>
+                  }
                   <div class="field">
                     <label class="field__label" for="cart-company">{{
                       t('cart.fields.companyName')
@@ -247,7 +288,7 @@
                     <div class="field">
                       <label class="field__label" for="cart-phone"
                         >{{ t('cart.fields.contactPhone') }}
-                        @if (mode() === 'ORDER') {
+                        @if (mode() === 'ORDER' || guest()) {
                           <span class="field__required" aria-hidden="true">*</span>
                         }
                       </label>
@@ -257,7 +298,7 @@
                         type="tel"
                         formControlName="contactPhone"
                         autocomplete="tel"
-                        [attr.aria-required]="mode() === 'ORDER'"
+                        [attr.aria-required]="mode() === 'ORDER' || guest()"
                       />
                     </div>
                     <div class="field">
@@ -287,6 +328,18 @@
                       formControlName="message"
                       rows="3"
                     ></textarea>
+                  </div>
+
+                  <!-- Hidden from people and from assistive technology: a robot fills it. -->
+                  <div class="cart-trap" aria-hidden="true">
+                    <label for="cart-website">Website</label>
+                    <input
+                      id="cart-website"
+                      type="text"
+                      formControlName="website"
+                      tabindex="-1"
+                      autocomplete="off"
+                    />
                   </div>
 
                   <p class="cart-note">

@@ -21,7 +21,6 @@ public record CatalogQuery(
         List<String> industries,
         List<String> sizes,
         String sort,
-        boolean anyTerm,
         int page,
         int pageSize) {
 
@@ -38,18 +37,13 @@ public record CatalogQuery(
         sizes = List.copyOf(sizes);
     }
 
-    /**
-     * @param match "any" ranks products matching any search term (the
-     *              assistant's retrieval); anything else requires every term.
-     */
     public static CatalogQuery of(String q, List<String> categories, List<String> subcategories,
                                   List<String> brands, List<String> industries, List<String> sizes,
-                                  String sort, String match, Integer page, Integer pageSize) {
+                                  String sort, Integer page, Integer pageSize) {
         return new CatalogQuery(
                 terms(q),
                 values(categories), values(subcategories), values(brands), values(industries), values(sizes),
                 sort != null && SORTS.contains(sort) ? sort : "relevance",
-                "any".equals(match),
                 page == null ? 0 : Math.max(page, 0),
                 clampPageSize(pageSize));
     }
@@ -67,7 +61,7 @@ public record CatalogQuery(
                 "brands".equals(facet) ? List.of() : brands,
                 "industries".equals(facet) ? List.of() : industries,
                 "sizes".equals(facet) ? List.of() : sizes,
-                sort, anyTerm, page, pageSize);
+                sort, page, pageSize);
     }
 
     /** Lower case without diacritics, so "cafe" matches "Café" (mirrors the storefront). */

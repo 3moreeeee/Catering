@@ -80,10 +80,10 @@ describe('ProductCard live price', () => {
     },
   );
 
-  // The owner publishes no prices: the card shows the product's defining figure
-  // (here its pack) where the price stood, never an amount.
+  // The owner publishes no prices: the card is the photograph, the name and the
+  // basket, never an amount.
   it.skipIf(SHOW_PRICES)(
-    'shows the defining figure and no amount when prices are hidden',
+    'shows no amount and keeps the basket when prices are hidden',
     async () => {
       TestBed.configureTestingModule({
         imports: [
@@ -112,7 +112,6 @@ describe('ProductCard live price', () => {
         .forEach((r) => r.flush(null, { status: 401, statusText: 'Unauthorized' }));
 
       const element = fixture.nativeElement as HTMLElement;
-      expect(element.querySelector('.card__spec-pending')).not.toBeNull();
 
       http
         .expectOne((r) => r.url.endsWith('/products/prices'))
@@ -136,8 +135,8 @@ describe('ProductCard live price', () => {
       await new Promise((resolve) => setTimeout(resolve));
       await fixture.whenStable();
 
-      expect(element.querySelector('.card__spec-pending')).toBeNull();
-      expect(element.querySelector('.card__spec-value')?.textContent).toContain('100');
+      expect(element.querySelector('.card__actions .btn--primary')).not.toBeNull();
+      expect(element.querySelector('.card__brand')).toBeNull();
       expect(element.querySelector('.card__price')).toBeNull();
       expect(element.textContent).not.toContain('12,500');
       expect(element.textContent).not.toContain('TND');

@@ -126,20 +126,8 @@
             <!-- The price arrives from the API after hydration, so the block
                stays empty rather than flashing a stale figure during SSR. -->
             @if (!showPrices) {
-              <!-- No published prices: the packing, and how the price reaches the buyer. -->
+              <!-- No published prices: how the product is packed, nothing more. -->
               <div class="pdp__offer pdp__offer--quote">
-                <div class="pdp__quote-head">
-                  <span class="pdp__quote-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <path d="M7 3.5h7l4 4V20.5H7z" />
-                      <path d="M14 3.5v4h4M10 12h5M10 15.5h5" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p class="pdp__quote-title">{{ t('product.quoteTitle') }}</p>
-                    <p class="pdp__quote-lead">{{ t('product.quoteLead') }}</p>
-                  </div>
-                </div>
                 @if (packTerms(); as terms) {
                   <dl class="pdp__pack u-nums" data-testid="pdp-pack">
                     <div class="pdp__fact">
@@ -208,7 +196,7 @@
               </div>
             }
 
-            @if (showPrices && auth.authenticated() && pricePoint()) {
+            @if (showCart && pricePoint()) {
               <div class="pdp__purchase">
                 <label for="pdp-qty" class="u-label pdp__qty-label">{{
                   packTerms() ? t('pack.quantity') : t('cart.quantity')
@@ -267,24 +255,18 @@
             }
 
             <div class="pdp__actions">
-              @if (showPrices && !auth.authenticated()) {
-                <a class="btn btn--primary btn--lg" [routerLink]="to('login')">
-                  {{ t('product.signInToOrder') }}
+              @if (showPrices) {
+                <a
+                  class="btn btn--secondary btn--lg"
+                  [routerLink]="to('contact')"
+                  [queryParams]="{
+                    product: selectedColor()?.slug ?? p.slug,
+                    color: selectedColorLabel(),
+                  }"
+                >
+                  {{ t('product.requestInfo') }}
                 </a>
               }
-
-              <a
-                class="btn btn--lg"
-                [class.btn--primary]="!showPrices"
-                [class.btn--secondary]="showPrices"
-                [routerLink]="to('contact')"
-                [queryParams]="{
-                  product: selectedColor()?.slug ?? p.slug,
-                  color: selectedColorLabel(),
-                }"
-              >
-                {{ showPrices ? t('product.requestInfo') : t('product.requestQuote') }}
-              </a>
               <button type="button" class="btn btn--ghost btn--lg pdp__share" (click)="share()">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                   @if (shareCopied()) {

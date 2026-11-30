@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -30,19 +29,43 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
-    void theFirstPageShowsEveryDivision() {
-        Set<String> divisions = page(0).stream().map(Item::division).collect(Collectors.toSet());
-        assertThat(divisions).containsExactlyInAnyOrder("food", "monin", "packaging", "hygiene");
+    void divisionsFollowTheStorefrontOrder() {
+        List<String> divisions = arrangedItems().stream()
+                .filter(Item::orderable)
+                .map(Item::division)
+                .distinct()
+                .toList();
+        assertThat(divisions).containsExactly("food", "packaging", "monin", "hygiene");
     }
 
     @Test
-    void sizesOfOneProductAreNotNeighbours() {
-        List<Item> first = page(0);
-        for (int i = 1; i < first.size(); i++) {
-            assertThat(CatalogueMerchandising.stem(first.get(i).name()))
-                    .as("cards %d and %d", i - 1, i)
-                    .isNotEqualTo(CatalogueMerchandising.stem(first.get(i - 1).name()));
+    void eachFamilyStaysTogether() {
+        List<Item> orderable = arrangedItems().stream().filter(Item::orderable).toList();
+        List<String> runs = new ArrayList<>();
+        for (Item item : orderable) {
+            String key = item.division() + "/" + item.family();
+            if (runs.isEmpty() || !runs.getLast().equals(key)) runs.add(key);
         }
+        assertThat(runs).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void oneSizeSitsTogetherWithinAFamily() {
+        List<Item> syrups = List.of(
+                item(1, "Sirop de vanille MONIN 1L"),
+                item(2, "Sirop de fraise MONIN 70cl"),
+                item(3, "Sirop de caramel MONIN 1L"),
+                item(4, "Sirop de menthe MONIN 70cl"),
+                item(5, "Sirop de coco MONIN 25cl"));
+        List<String> arranged = CatalogueMerchandising.arrange(syrups, DAY).stream()
+                .map(id -> syrups.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().name())
+                .toList();
+        assertThat(arranged).containsExactly(
+                "Sirop de coco MONIN 25cl",
+                "Sirop de fraise MONIN 70cl",
+                "Sirop de menthe MONIN 70cl",
+                "Sirop de caramel MONIN 1L",
+                "Sirop de vanille MONIN 1L");
     }
 
     @Test
@@ -53,16 +76,32 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
-    void promotedProductsLeadTheList() {
-        assertThat(page(0)).anyMatch(Item::promoted);
-        assertThat(arrangedItems().getFirst().promoted()).isTrue();
+    void promotedProductsLeadTheirFamily() {
+        List<Item> orderable = arrangedItems().stream().filter(Item::orderable).toList();
+        for (int i = 1; i < orderable.size(); i++) {
+            Item before = orderable.get(i - 1);
+            Item item = orderable.get(i);
+            boolean sameFamily = before.division().equals(item.division()) && before.family().equals(item.family());
+            if (sameFamily && item.promoted()) {
+                assertThat(before.promoted()).as("%s is promoted but follows %s", item.name(), before.name()).isTrue();
+            }
+        }
     }
 
     @Test
-    void theOrderIsStableWithinADayAndChangesTheNext() {
+    void theOrderIsStableWhateverTheInputOrderOrTheDay() {
         assertThat(CatalogueMerchandising.arrange(catalogue, DAY))
                 .isEqualTo(CatalogueMerchandising.arrange(new ArrayList<>(catalogue).reversed(), DAY))
-                .isNotEqualTo(CatalogueMerchandising.arrange(catalogue, DAY.plusDays(1)));
+                .isEqualTo(CatalogueMerchandising.arrange(catalogue, DAY.plusDays(1)));
+    }
+
+    @Test
+    void sizeReadsLitresCentilitresAndGrams() {
+        assertThat(CatalogueMerchandising.size("Sirop MONIN 70cl")).isEqualTo(700);
+        assertThat(CatalogueMerchandising.size("Sirop MONIN 1L")).isEqualTo(1000);
+        assertThat(CatalogueMerchandising.size("Purée MONIN 1,36 kg")).isEqualTo(1360);
+        assertThat(CatalogueMerchandising.size("Moutarde DIJONA 200g")).isEqualTo(200);
+        assertThat(CatalogueMerchandising.size("Shaker MONIN")).isEqualTo(Double.MAX_VALUE);
     }
 
     @Test
@@ -72,8 +111,8 @@ class CatalogueMerchandisingTest {
                 .isEqualTo("caissettes patisserie");
     }
 
-    private List<Item> page(int index) {
-        return arrangedItems().subList(index * 12, (index + 1) * 12);
+    private static Item item(int index, String name) {
+        return new Item(new UUID(7, index), "monin", "syrups", name, false, true);
     }
 
     private List<Item> arrangedItems() {

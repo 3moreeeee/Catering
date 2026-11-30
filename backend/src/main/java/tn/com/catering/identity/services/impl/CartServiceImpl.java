@@ -1,6 +1,9 @@
 package tn.com.catering.identity.services.impl;
 
 import java.time.Year;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -9,6 +12,7 @@ import tn.com.catering.identity.DTO.CartItemQuantityRequest;
 import tn.com.catering.identity.DTO.CartItemRequest;
 import tn.com.catering.identity.DTO.CartMapper;
 import tn.com.catering.identity.DTO.CartResponse;
+import tn.com.catering.identity.DTO.GuestQuoteRequest;
 import tn.com.catering.identity.DTO.QuoteMapper;
 import tn.com.catering.identity.DTO.QuoteResponse;
 import tn.com.catering.identity.DTO.QuoteSubmitRequest;
@@ -152,6 +156,44 @@ public class CartServiceImpl implements CartService {
         return quoteMapper.toResponse(quotes.save(quote));
     }
 
+    @Override
+    public QuoteResponse submitGuest(GuestQuoteRequest request) {
+        // The browser panier may list one product twice (two tabs, two pages):
+        // its quantities are added, as the server panier does.
+        Map<UUID, CartItem> lines = new LinkedHashMap<>();
+        for (CartItemRequest line : request.items()) {
+            Product product = products.findById(line.productId())
+                    .filter(Product::isActive)
+                    .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "product_not_found",
+                            "Un produit de votre panier n'est plus au catalogue : retirez-le puis réessayez."));
+            CartItem existing = lines.get(product.getId());
+            if (existing == null) {
+                lines.put(product.getId(), new CartItem(product, line.quantity(), blankToNull(line.formatValue())));
+            } else {
+                existing.setQuantity(existing.getQuantity() + line.quantity());
+            }
+        }
+
+        // A transient panier, never saved: it only prices the lines the same way
+        // a signed-in buyer's panier would.
+        Cart priced = new Cart(null);
+        lines.values().forEach(priced::addItem);
+
+        Quote quote = new Quote(nextReference(QuoteKind.QUOTE), null,
+                request.contactEmail().trim().toLowerCase(Locale.ROOT));
+        quote.setKind(QuoteKind.QUOTE);
+        quote.setContactName(request.contactName().trim());
+        quote.setCompanyName(blankToNull(request.companyName()));
+        quote.setContactPhone(request.contactPhone().trim());
+        quote.setDeliveryCity(blankToNull(request.deliveryCity()));
+        quote.setMessage(blankToNull(request.message()));
+        quote.setTotalAmount(priced.total());
+        quote.setCurrency(DEFAULT_CURRENCY);
+        quote.setHasUnpricedLines(priced.hasUnpricedItems());
+        priced.getItems().forEach(item -> quote.addLine(new QuoteLine(item)));
+        return quoteMapper.toResponse(quotes.save(quote));
+    }
+
     // -------------------------------------------------------------------------
 
     /** Resolves the caller's open cart, creating one on first use. */
@@ -190,6 +232,10 @@ public class CartServiceImpl implements CartService {
     private static String joinName(String first, String last) {
         String joined = ((first == null ? "" : first) + " " + (last == null ? "" : last)).trim();
         return joined.isEmpty() ? null : joined;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private static String firstNonBlank(String preferred, String fallback) {

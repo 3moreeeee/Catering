@@ -7,25 +7,59 @@
   color: var(--c-white);
 }
 
+// -----------------------------------------------------------------------------
+// LAYOUT. Phone and tablet: title, trades in a row, photograph, line under it.
+// From 1024px: the trades stand in a column beside a tall photograph, and the
+// whole vitrine fits one screen under the sticky site header.
+// -----------------------------------------------------------------------------
 .vitrine__inner {
-  padding-block: clamp(2rem, 4.5vw, 3.75rem);
+  padding-block: clamp(2rem, 4vw, 3rem);
+
+  @include bp(lg) {
+    display: grid;
+    grid-template-columns:
+      minmax(16rem, 23rem)
+      minmax(0, calc((100svh - 13rem) * 2752 / 1536));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'head scene'
+      'foot scene';
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+    justify-content: center;
+    padding-block: 2.5rem;
+  }
 }
 
 .vitrine__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-4) var(--sp-8);
-  margin-block-end: clamp(1.25rem, 2.5vw, 2rem);
+  margin-block-end: clamp(1rem, 2vw, 1.5rem);
+
+  @include bp(lg) {
+    grid-area: head;
+    margin: 0;
+  }
+}
+
+.vitrine__scene {
+  @include bp(lg) {
+    grid-area: scene;
+    align-self: center;
+  }
 }
 
 .vitrine__title {
-  @include display(clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem));
-  margin: 0;
+  @include display(clamp(1.625rem, 1.2rem + 1.5vw, 2.75rem));
+  margin: 0 0 var(--sp-4);
   color: inherit;
+  text-wrap: balance;
+
+  @include bp(lg) {
+    margin-block-end: clamp(1.5rem, 3svh, 2.5rem);
+  }
 }
 
+// -----------------------------------------------------------------------------
+// THE TRADES
+// -----------------------------------------------------------------------------
 .vitrine__tabs {
   display: flex;
   gap: var(--sp-5);
@@ -37,25 +71,34 @@
     display: none;
   }
 
-  @include bp(xl) {
-    gap: var(--sp-8);
+  @include bp(lg) {
+    flex-direction: column;
+    gap: var(--sp-1);
+    overflow: visible;
   }
 }
 
 .vitrine__tab {
+  position: relative;
+  display: flex;
   flex: none;
+  gap: var(--sp-2);
+  align-items: baseline;
   min-block-size: var(--tap-min);
   padding: 0;
   border: 0;
   border-block-end: 2px solid transparent;
   background: none;
-  color: var(--c-white);
+  color: rgb(255 255 255 / 0.78);
   font-family: var(--font-body);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--d-fast) var(--ease-out);
+  transition:
+    color var(--d-fast) var(--ease-out),
+    background-color var(--d-fast) var(--ease-out);
 
   &:focus-visible {
     outline: 2px solid var(--c-white);
@@ -70,6 +113,85 @@
   &.is-active {
     border-block-end-color: var(--c-white);
   }
+
+  // A column of large entries, each on a thin rail that fills while its
+  // photograph is shown, so the visitor sees the next one coming.
+  @include bp(lg) {
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5);
+    border: 0;
+    border-inline-start: 2px solid rgb(255 255 255 / 0.28);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    font-family: var(--font-display, var(--font-body));
+    font-size: clamp(1.125rem, 0.8rem + 0.6vw, 1.4rem);
+    line-height: var(--lh-snug);
+    white-space: normal;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: -2px;
+      inline-size: 2px;
+      background-color: var(--c-white);
+      transform: scaleY(0);
+      transform-origin: center top;
+    }
+
+    &:hover {
+      background-color: rgb(255 255 255 / 0.06);
+    }
+
+    &.is-active {
+      background-color: rgb(255 255 255 / 0.12);
+
+      &::after {
+        transform: none;
+      }
+    }
+
+    &.is-timing::after {
+      animation: vitrine-timer var(--autoplay-ms, 2000ms) linear both;
+    }
+  }
+
+  @include motion-reduce {
+    transition: none;
+
+    &.is-timing::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes vitrine-timer {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.vitrine__num {
+  display: none;
+
+  @include bp(lg) {
+    display: block;
+    flex: none;
+    inline-size: 1.75rem;
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+
+    .is-active & {
+      opacity: 1;
+    }
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -80,6 +202,11 @@
   aspect-ratio: 2752 / 1536;
   border-radius: var(--r-md);
   background-color: var(--c-orange-700);
+
+  @include bp(lg) {
+    border-radius: var(--r-lg, var(--r-md));
+    box-shadow: 0 40px 70px -40px rgb(0 0 0 / 0.55);
+  }
 }
 
 .stage__image {
@@ -87,7 +214,7 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  border-radius: var(--r-md);
+  border-radius: inherit;
   object-fit: cover;
   opacity: 0;
   transition: opacity var(--d-slow) var(--ease-in-out);
@@ -296,19 +423,81 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4) var(--sp-8);
-  margin-block-start: clamp(1.25rem, 2.5vw, 1.75rem);
+  margin-block-start: clamp(1rem, 2vw, 1.25rem);
 
-  p {
-    max-inline-size: 60ch;
+  // Under the column: what the trade gets, and the way into its products.
+  @include bp(lg) {
+    grid-area: foot;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--sp-5);
     margin: 0;
-    color: var(--c-white);
-    font-size: var(--fs-body);
-    line-height: var(--lh-snug);
+    padding-block-start: var(--sp-6);
+  }
+}
+
+.vitrine__lead {
+  max-inline-size: 60ch;
+  margin: 0;
+  color: var(--c-white);
+  font-size: var(--fs-body);
+  line-height: var(--lh-snug);
+
+  @include bp(lg) {
+    min-block-size: calc(3em * var(--lh-snug));
+    color: rgb(255 255 255 / 0.9);
+  }
+}
+
+.vitrine__thumbs {
+  display: none;
+
+  // Only where the column has the height for them.
+  @include bp(lg) {
+    @media (min-height: 760px) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+}
+
+.vitrine__thumb {
+  display: block;
+  border-radius: var(--r-xs);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    transform var(--d-fast) var(--ease-out),
+    outline-color var(--d-fast) var(--ease-out);
+
+  .thumb {
+    inline-size: 52px;
+    block-size: 52px;
+  }
+
+  &:hover,
+  &.is-open {
+    outline-color: var(--c-white);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline-color: var(--c-white);
+  }
+
+  @include motion-reduce {
+    transition: none;
   }
 }
 
 .vitrine__cta {
   display: inline-flex;
+  gap: var(--sp-2);
   align-items: center;
   min-block-size: var(--tap-min);
   padding-inline: var(--sp-6);
@@ -318,9 +507,30 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   text-decoration: none;
+  transition: box-shadow var(--d-fast) var(--ease-out);
+
+  &:hover {
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.5);
+  }
+
+  &:hover .vitrine__arrow {
+    transform: translateX(3px);
+  }
 
   &:focus-visible {
     outline: 2px solid var(--c-white);
     outline-offset: 2px;
+  }
+
+  @include motion-reduce {
+    transition: none;
+  }
+}
+
+.vitrine__arrow {
+  transition: transform var(--d-fast) var(--ease-out);
+
+  @include motion-reduce {
+    transition: none;
   }
 }

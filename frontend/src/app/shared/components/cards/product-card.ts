@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AuthService } from '../../../core/auth/auth.service';
 import { CartService } from '../../../core/cart/cart.service';
 import { PricingService } from '../../../core/cart/pricing.service';
 import { LocalizedRouter } from '../../../core/i18n/localized-router.service';
@@ -78,10 +77,12 @@ import { SHOW_PRICES } from '../../../core/config/catalogue-display';
         </div>
 
         <div class="card__body">
-          @if (brandName(); as brand) {
-            <p class="card__brand u-label">{{ brand }}</p>
-          } @else {
-            <p class="card__brand u-label card__brand--none">{{ categoryName() | localized }}</p>
+          @if (showPrices) {
+            @if (brandName(); as brand) {
+              <p class="card__brand u-label">{{ brand }}</p>
+            } @else {
+              <p class="card__brand u-label card__brand--none">{{ categoryName() | localized }}</p>
+            }
           }
 
           <h3 class="card__name">{{ product().name | localized | frenchType }}</h3>
@@ -114,36 +115,7 @@ import { SHOW_PRICES } from '../../../core/config/catalogue-display';
             <p class="card__desc u-sm">{{ product().shortDescription | localized }}</p>
           }
 
-          @if (!showPrices) {
-            <!-- No published prices: the product's defining figure (its volume,
-                 weight, size or pack) takes the price's place, in the same
-                 type, so every card of a family reads the same way. -->
-            <div class="card__spec">
-              <span class="card__spec-text">
-                @if (formatVisual(); as format) {
-                  <span class="card__spec-label">{{ t('product.formatLabel') }}</span>
-                  <strong class="card__spec-value u-nums">{{ format.value | frenchType }}</strong>
-                } @else if (packTerms(); as terms) {
-                  <span class="card__spec-label">{{ t('pack.packaging') }}</span>
-                  <strong class="card__spec-value u-nums">{{
-                    pack.pieces(terms.packQuantity, terms.unitLabel)
-                  }}</strong>
-                } @else if (pricePending()) {
-                  <span class="card__spec-label">&nbsp;</span>
-                  <span class="card__spec-pending"></span>
-                } @else if (formatLabel(); as formats) {
-                  <span class="card__spec-label">{{ t('product.formatLabel') }}</span>
-                  <strong class="card__spec-value u-nums">{{ formats | frenchType }}</strong>
-                } @else {
-                  <span class="card__spec-label">{{ t('pack.packaging') }}</span>
-                  <strong class="card__spec-value">{{ t('product.perUnitSale') }}</strong>
-                }
-              </span>
-              <span class="card__spec-go" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" /></svg>
-              </span>
-            </div>
-          } @else {
+          @if (showPrices) {
             <div class="card__buy">
               @if (pricePoint(); as point) {
                 <p class="card__price u-nums">
@@ -177,47 +149,33 @@ import { SHOW_PRICES } from '../../../core/config/catalogue-display';
         </div>
 
         <div class="card__actions">
-          @if (!showPrices) {
-            <!-- No prices, no basket: the one action is a quote request, opened
-                 on the contact page with this product already named. -->
-            <a
-              class="btn btn--primary btn--sm card__action"
-              [routerLink]="contactLink()"
-              [queryParams]="{ product: product().slug }"
-              [attr.aria-label]="
-                t('product.requestQuoteAbout', { name: product().name | localized })
-              "
-            >
-              {{ t('product.requestQuote') }}
+          @if (product().colorVariants?.length) {
+            <a class="btn btn--primary btn--sm card__action" [routerLink]="detailLink()">
+              {{ t('product.chooseColor') }}
             </a>
+          } @else if (pricePoint()) {
+            <button
+              type="button"
+              class="btn btn--primary btn--sm card__action"
+              [disabled]="addState() === 'adding'"
+              [attr.aria-label]="t('product.addToCartAbout', { name: product().name | localized })"
+              (click)="addToCart()"
+            >
+              {{
+                addState() === 'added'
+                  ? t('product.added')
+                  : addState() === 'error'
+                    ? t('product.addFailed')
+                    : t('product.addToCart')
+              }}
+            </button>
           } @else {
-            @if (product().colorVariants?.length) {
-              <a class="btn btn--primary btn--sm card__action" [routerLink]="detailLink()">
-                {{ t('product.chooseColor') }}
-              </a>
-            } @else if (!auth.authenticated()) {
-              <a class="btn btn--primary btn--sm card__action" [routerLink]="loginLink()">
-                {{ t('product.addToCart') }}
-              </a>
-            } @else if (pricePoint()) {
-              <button
-                type="button"
-                class="btn btn--primary btn--sm card__action"
-                [disabled]="addState() === 'adding'"
-                [attr.aria-label]="
-                  t('product.addToCartAbout', { name: product().name | localized })
-                "
-                (click)="addToCart()"
-              >
-                {{
-                  addState() === 'added'
-                    ? t('product.added')
-                    : addState() === 'error'
-                      ? t('product.addFailed')
-                      : t('product.addToCart')
-                }}
-              </button>
-            }
+            <!-- No price row for this reference yet: its page still offers the basket. -->
+            <a class="btn btn--primary btn--sm card__action" [routerLink]="detailLink()">
+              {{ t('product.addToCart') }}
+            </a>
+          }
+          @if (showPrices) {
             <a
               class="btn btn--secondary btn--sm card__action"
               [routerLink]="contactLink()"
@@ -243,7 +201,6 @@ export class ProductCard {
   private readonly pricing = inject(PricingService);
   private readonly cart = inject(CartService);
   private readonly formats = inject(ProductFormatService);
-  readonly auth = inject(AuthService);
 
   readonly showPrices = SHOW_PRICES;
   readonly addState = signal<'idle' | 'adding' | 'added' | 'error'>('idle');
@@ -253,7 +210,6 @@ export class ProductCard {
   readonly packTerms = computed(() => packTermsOf(this.pricePoint()));
   /** Holds the price's place while it loads, so the card does not jump when it lands. */
   readonly pricePending = computed(() => this.pricing.isPending(this.product().id));
-  readonly loginLink = computed(() => this.links.path('login'));
 
   constructor() {
     effect(() => this.pricing.request(this.product().id));
@@ -268,7 +224,7 @@ export class ProductCard {
     if (!point) return;
     this.addState.set('adding');
     try {
-      await this.cart.addItem(point.id, 1);
+      await this.cart.addProduct(this.product(), point, 1);
       this.addState.set('added');
       // Back to the resting label, so the button reads as reusable for a
       // second unit rather than as a finished, disabled state.

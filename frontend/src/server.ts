@@ -7,7 +7,6 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { handleEnquiry, handleNewsletter } from './api/enquiry';
-import { handleAssistant } from './api/assistant';
 import { handleSitemap } from './api/sitemap';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -33,10 +32,6 @@ app.post('/api/contact', (req, res) => {
 
 app.post('/api/newsletter', (req, res) => {
   void handleNewsletter(req, res);
-});
-
-app.post('/api/assistant', (req, res) => {
-  void handleAssistant(req, res);
 });
 
 // Everything else under /api is a JSON 404, never a rendered page.

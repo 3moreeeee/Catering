@@ -37,11 +37,44 @@
   @include focusable;
 }
 
-// --- Families: one chip each, the current one filled with its division's tint.
+// --- Families: one chip each, the current one filled with its division's tint,
+// and a pause button at the end of the line.
+.selection__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block-end: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.selection__pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap-min);
+  block-size: var(--tap-min);
+  border: 1px solid var(--border-neutral);
+  border-radius: 50%;
+  background-color: var(--c-white);
+  color: var(--c-teal-900);
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease-out);
+
+  @include focusable;
+
+  svg {
+    fill: currentColor;
+  }
+
+  &:hover {
+    border-color: var(--c-teal-900);
+  }
+}
+
 .selection__families {
+  flex: 1;
+  min-inline-size: 0;
   display: flex;
   gap: var(--sp-2);
-  margin-block-end: clamp(1.25rem, 2.5vw, 1.75rem);
   padding-block: var(--sp-1);
   overflow-x: auto;
   scrollbar-width: none;
@@ -67,6 +100,9 @@
   font-weight: var(--fw-semibold);
   white-space: nowrap;
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   transition:
     background-color var(--d-fast) var(--ease-out),
     border-color var(--d-fast) var(--ease-out),
@@ -92,6 +128,26 @@
     border-color: var(--tone);
     background-color: color-mix(in oklab, var(--tone) 12%, var(--c-white));
     color: var(--text-primary);
+  }
+
+  // The time left on this family, filling the chip from left to right.
+  &.is-timing::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--tone) 22%, transparent);
+    transform-origin: left center;
+    animation: selection-timer var(--autoplay-ms, 3000ms) linear both;
+  }
+}
+
+@keyframes selection-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -160,9 +216,12 @@
 .selection__item {
   scroll-snap-align: start;
 
-  @include motion-safe {
-    animation: selection-in 0.45s var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
+  // Declared outside @media on purpose: Angular renames a component's
+  // @keyframes and only rewrites the references it finds outside @media.
+  animation: selection-in 0.45s var(--ease-out) calc(var(--i, 0) * 70ms) both;
+
+  @include motion-reduce {
+    animation: none;
   }
 }
 

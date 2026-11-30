@@ -1,0 +1,315 @@
+@use '../../../../styles/abstracts/mixins' as *;
+
+:host {
+  display: block;
+  background-color: var(--surface-page);
+}
+
+.health {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+// Two halves of one object: the promise on the division's deep violet, and six
+// products on a pale tint of the same colour.
+.health__panel {
+  --deep: color-mix(in oklab, var(--tone) 62%, #1b1033);
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background-color: color-mix(in oklab, var(--tone) 7%, var(--c-white));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 24px 48px -24px color-mix(in oklab, var(--tone) 35%, transparent);
+
+  @include bp(lg) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+// --- The promise -------------------------------------------------------------
+
+.health__intro {
+  position: relative;
+  display: grid;
+  gap: var(--sp-4);
+  align-content: center;
+  justify-items: start;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--c-white);
+  background:
+    radial-gradient(
+      120% 80% at 0% 0%,
+      color-mix(in oklab, var(--tone) 70%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(90% 70% at 100% 100%, rgb(255 255 255 / 0.1), transparent 55%),
+    var(--deep);
+}
+
+// A large, faint cross: the one decoration, in the corner.
+.health__mark {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -3.5rem;
+  inset-block-start: -3.5rem;
+  inline-size: 15rem;
+  block-size: 15rem;
+  fill: rgb(255 255 255 / 0.07);
+  transform: rotate(12deg);
+}
+
+.health__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0.3rem var(--sp-3) 0.3rem 0.4rem;
+  border-radius: var(--r-pill);
+  background-color: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding: 0.2rem;
+    border-radius: 50%;
+    background-color: var(--c-white);
+    fill: var(--tone);
+  }
+}
+
+.health__title {
+  @include display(clamp(1.75rem, 1.2rem + 1.6vw, 2.625rem));
+  margin: 0;
+  color: var(--c-white);
+  text-wrap: balance;
+}
+
+.health__lead {
+  max-inline-size: 44ch;
+  margin: 0;
+  color: rgb(255 255 255 / 0.84);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-snug);
+}
+
+// Where the range is used: a two-by-two set of icon labels.
+.health__places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-block-size: 2.75rem;
+    padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1);
+    border-radius: var(--r-md);
+    background-color: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    line-height: 1.2;
+  }
+}
+
+.health__place-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: calc(var(--r-md) - 4px);
+  background-color: rgb(255 255 255 / 0.16);
+
+  svg {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    fill: none;
+    stroke: var(--c-white);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.health__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 3rem;
+  margin-block-start: var(--sp-2);
+  padding: 0 var(--sp-2) 0 var(--sp-5);
+  border-radius: var(--r-pill);
+  background-color: var(--c-white);
+  color: var(--deep);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+  transition: transform var(--d-fast) var(--ease-out);
+
+  @include focusable;
+
+  &:hover {
+    transform: translateY(-1px);
+
+    .health__cta-arrow {
+      transform: translateX(3px);
+    }
+  }
+}
+
+.health__cta-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+  background-color: var(--tone);
+  color: var(--c-white);
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+// --- The products ------------------------------------------------------------
+
+.health__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // Every row as tall as the tallest: the cards are all one size.
+  grid-auto-rows: 1fr;
+  gap: var(--sp-3);
+  align-content: center;
+  margin: 0;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  list-style: none;
+
+  @include bp(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+}
+
+.health__item {
+  display: flex;
+
+  // Declared outside @media on purpose: Angular renames a component's
+  // @keyframes and only rewrites the references it finds outside @media.
+  animation: health-in 0.5s var(--ease-out) calc(var(--i, 0) * 60ms) both;
+
+  @include motion-reduce {
+    animation: none;
+  }
+}
+
+@keyframes health-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.health__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  inline-size: 100%;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background-color: var(--c-white);
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--tone) 10%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.04);
+  transition:
+    box-shadow var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
+
+  @include focusable;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 0 0 1.5px var(--tone),
+      0 16px 32px -12px color-mix(in oklab, var(--tone) 40%, transparent);
+
+    .health__photo img {
+      transform: scale(1.05);
+    }
+
+    .health__go {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+// The photograph fills its square: the catalogue shots carry their own pale
+// backdrop, so a frame around them would show as a box within a box.
+.health__photo {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--r-md) - 4px);
+  background-color: var(--c-ivory-100);
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--ease-out);
+  }
+}
+
+.health__item--loading .health__photo {
+  animation: health-pulse 1.2s ease-in-out infinite alternate;
+
+  @include motion-reduce {
+    animation: none;
+  }
+}
+
+@keyframes health-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+// Always two lines tall, so a short name and a long one give the same card.
+.health__name {
+  // The full name always shows; the grid's equal rows keep the tiles level
+  // when one name takes a third line.
+  min-block-size: calc(2em * var(--lh-snug));
+  padding-inline: var(--sp-1) 2rem;
+  color: var(--c-teal-900);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+
+.health__go {
+  position: absolute;
+  inset-inline-end: var(--sp-3);
+  inset-block-end: var(--sp-3);
+  color: var(--tone);
+  font-weight: var(--fw-bold);
+  opacity: 0.5;
+  transform: translateX(-3px);
+  transition:
+    opacity var(--d-fast) var(--ease-out),
+    transform var(--d-fast) var(--ease-out);
+}
