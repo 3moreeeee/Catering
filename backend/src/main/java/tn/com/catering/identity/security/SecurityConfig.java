@@ -45,6 +45,9 @@ public class SecurityConfig {
                         // internal error dispatch instead of replacing it with 401.
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                        // Telegram delivers the bot's updates here; the controller
+                        // checks the secret Telegram sends back on every call.
+                        .requestMatchers(HttpMethod.POST, "/api/telegram/webhook").permitAll()
                         // The catalogue is the public marketing surface and is
                         // server-rendered for anonymous visitors, so reads are
                         // open. Every catalogue write stays behind hasRole(ADMIN)

@@ -53,6 +53,11 @@ public class PricePicker {
 
     /** The five price-list rows closest to the product's names, best first. */
     public List<PriceListRow> candidates(List<PriceListRow> rows, String... names) {
+        return candidates(CANDIDATES, rows, names);
+    }
+
+    /** The closest price-list rows, best first; on equal scores the most recent upload comes first. */
+    public List<PriceListRow> candidates(int limit, List<PriceListRow> rows, String... names) {
         record Scored(PriceListRow row, double score) {}
         List<Scored> scored = new ArrayList<>();
         for (PriceListRow row : rows) {
@@ -63,8 +68,9 @@ public class PricePicker {
             if (best > 0) scored.add(new Scored(row, best));
         }
         return scored.stream()
-                .sorted(Comparator.comparingDouble(Scored::score).reversed())
-                .limit(CANDIDATES)
+                .sorted(Comparator.comparingDouble(Scored::score).reversed()
+                        .thenComparing(s -> s.row().getUploadedAt(), Comparator.reverseOrder()))
+                .limit(limit)
                 .map(Scored::row)
                 .toList();
     }
@@ -89,6 +95,56 @@ public class PricePicker {
             score += shared.isEmpty() ? -0.3 : 0.3;
         }
         return score;
+    }
+
+    /** The meaningful words of a name: no sizes, numbers or small words; singular and plural alike. */
+    public static Set<String> words(String name) {
+        Set<String> words = new HashSet<>();
+        for (String word : words(ProductMatcher.tokens(prepare(name)))) {
+            // Masculine and feminine read the same: "tissé" / "tissée", "salé" / "salée".
+            words.add(word.length() > 4 && word.endsWith("ee") ? word.substring(0, word.length() - 1) : word);
+        }
+        return words;
+    }
+
+    /**
+     * Spellings the tokens would lose: "thé" is a word here (not the English
+     * article), and "X L" is the size XL.
+     */
+    private static String prepare(String name) {
+        if (name == null) return "";
+        return name.replaceAll("(?iu)(?<![\\p{L}])th[ée](?![\\p{L}])", " thetea ")
+                .replaceAll("(?i)\\bX\\s+L\\b", "XL");
+    }
+
+    /** The first meaningful word: what the article is ("couvercle verrine" is a lid, "verrine avec couvercle" a verrine). */
+    static String head(String name) {
+        for (String piece : prepare(name).split("[\\s/,;:()\\-]+")) {
+            Set<String> found = words(piece);
+            if (!found.isEmpty()) return found.iterator().next();
+        }
+        return "";
+    }
+
+    /**
+     * Whether a price-list row names the very article: the same words, apart
+     * from neutral ones (a brand the list leaves out: "Sirop de Fraise Monin
+     * 25cl" is the list's "Sirop de Fraise 25cl"), and the same size whenever
+     * either gives one. "Sirop sans sucre…" or "…1L" is another article.
+     */
+    public static boolean sameArticle(String product, String row, Set<String> neutral) {
+        Set<String> wanted = words(product);
+        Set<String> offered = words(row);
+        if (wanted.isEmpty() || offered.isEmpty()) return false;
+        Set<String> onlyWanted = new HashSet<>(wanted);
+        onlyWanted.removeAll(offered);
+        onlyWanted.removeAll(neutral);
+        Set<String> onlyOffered = new HashSet<>(offered);
+        onlyOffered.removeAll(wanted);
+        onlyOffered.removeAll(neutral);
+        if (!onlyWanted.isEmpty() || !onlyOffered.isEmpty()) return false;
+        if (!head(product).equals(head(row))) return false;
+        return ProductMatcher.sizes(product).equals(ProductMatcher.sizes(row));
     }
 
     private static Set<String> words(Set<String> tokens) {
@@ -231,12 +287,12 @@ public class PricePicker {
         return perPiece.compareTo(MILLIME) >= 0 && perPiece.stripTrailingZeros().scale() <= 3;
     }
 
-    static boolean isPackPrice(PriceListRow row) {
+    public static boolean isPackPrice(PriceListRow row) {
         return row.getCartonQuantity() != null && row.getCartonQuantity() >= 100
                 && row.getUnitPrice().compareTo(new BigDecimal("5.000")) >= 0;
     }
 
-    static Integer lotIn(String... names) {
+    public static Integer lotIn(String... names) {
         for (String name : names) {
             if (name == null) continue;
             // File names separate words with "_" or "-": "DENTELLE_ROND_190_DE_250".

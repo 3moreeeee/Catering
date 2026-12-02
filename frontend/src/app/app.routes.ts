@@ -103,6 +103,16 @@ export const routes: Routes = [
               import('./features/admin/quotes-admin.page').then((m) => m.QuotesAdminPage),
           },
           {
+            path: 'prices',
+            loadComponent: () =>
+              import('./features/admin/price-links-admin.page').then((m) => m.PriceLinksAdminPage),
+          },
+          {
+            path: 'agent',
+            loadComponent: () =>
+              import('./features/admin/quote-agent-admin.page').then((m) => m.QuoteAgentAdminPage),
+          },
+          {
             path: 'offers',
             loadComponent: () =>
               import('./features/admin/offers-admin.page').then((m) => m.OffersAdminPage),

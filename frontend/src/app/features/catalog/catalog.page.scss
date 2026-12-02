@@ -6,42 +6,38 @@
 .hero {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  // The banner whole, then the aisles on the brand orange band, so no
+  // product is ever hidden behind them.
+  grid-template-areas:
+    'scene'
+    'aisles';
+  // The banner's stone countertop carries on below it and melts into the page.
+  background: linear-gradient(to bottom, #cdb39b 0%, #e6d8c8 46%, var(--surface-page, #faf9f6) 100%);
+  color: var(--c-ink-900, #2b211b);
+}
+
+.hero__scene {
+  position: relative;
+  display: grid;
+  grid-area: scene;
   overflow: hidden;
-  background-color: var(--c-orange-600);
-  color: var(--c-white);
+  aspect-ratio: 1920 / 600;
+  background-color: #2f4a42;
 
-  // On a phone there is no room to set text over the scene without hiding its
-  // products, so the two stack: text on the section's colour, then the scene.
+  // A phone shows the middle of the banner, a little taller, so the products stay readable.
   @include bp-down(md) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'crumbs'
-      'text'
-      'scene'
-      'aisles';
-  }
-
-  // Grounds the aisles at the foot of the photograph.
-  @include bp(md) {
-    &::after {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      background: linear-gradient(to top, rgb(var(--c-dark-rgb) / 0.5), transparent 34%);
-    }
+    aspect-ratio: 2 / 1;
   }
 }
 
 .hero__image {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
+  grid-area: 1 / 1;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: 78% 62%;
+  object-position: 50% 55%;
   opacity: 0;
   transition: opacity var(--d-reveal) var(--ease-in-out);
 
@@ -52,50 +48,22 @@
   @include motion-reduce {
     transition: none;
   }
-
-  // Every scene shares one grid cell, so they can still cross-fade.
-  @include bp-down(md) {
-    position: relative;
-    inset: auto;
-    grid-area: scene;
-    block-size: auto;
-    aspect-ratio: 2200 / 1228;
-    // Enlarged from the right edge and trimmed to the frame, past the empty wall
-    // that holds the text on a wide screen, so the products fill a small one.
-    clip-path: inset(calc(var(--fade) * 0.62) 0 calc(var(--fade) * 0.38) var(--fade));
-    transform: scale(var(--zoom));
-    transform-origin: 100% 62%;
-  }
-
-  // From tablet up the scene's left side dissolves into the section's colour,
-  // leaving the text its own calm column and the products untouched.
-  @include bp(md) {
-    object-position: 100% 62%;
-    mask-image: linear-gradient(to right, transparent var(--fade), #000 calc(var(--fade) + 4%));
-  }
-
-  // Every scene keeps its products right of 40%, so one fade fits them all.
-  --fade: 36%;
-  --zoom: 1.5625; // 1 / (1 - fade)
 }
 
+// The path sits over the banner's top corner; the aisles go below it.
 .hero__inner {
-  display: flex;
-  flex-direction: column;
-  min-block-size: clamp(25rem, 36vw, 34rem);
-  padding-block: var(--sp-5);
-
-  // Lets the text and the aisles take their places around the scene.
-  @include bp-down(md) {
-    display: contents;
-  }
+  display: contents;
 }
 
 .hero__crumbs {
-  @include bp-down(md) {
-    grid-area: crumbs;
-    padding: var(--sp-4) var(--gutter) 0;
-  }
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--sp-4);
+  inset-inline-start: max(var(--gutter), calc((100% - var(--container-max, 80rem)) / 2 + var(--gutter)));
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.32);
+  backdrop-filter: blur(6px);
 
   ol {
     display: flex;
@@ -103,7 +71,7 @@
     gap: var(--sp-2);
     margin: 0;
     padding: 0;
-    color: rgb(255 255 255 / 0.82);
+    color: rgb(255 255 255 / 0.86);
     font-size: var(--fs-xs);
     list-style: none;
   }
@@ -130,39 +98,15 @@
   }
 }
 
-.hero__text {
-  margin-block: auto;
-  padding-block: var(--sp-8);
-
-  @include bp-down(md) {
-    grid-area: text;
-    margin-block: 0;
-    padding: var(--sp-4) var(--gutter) var(--sp-5);
-  }
-
-  @include bp(md) {
-    max-inline-size: min(38vw, 30rem);
-  }
-}
-
-.hero__title {
-  @include display(clamp(2.125rem, 0.6rem + 3.2vw, 4.25rem));
-  margin: 0 0 var(--sp-3);
-  color: inherit;
-}
-
-.hero__lead {
-  max-inline-size: 46ch;
-  margin: 0;
-  color: rgb(255 255 255 / 0.9);
-  font-size: var(--fs-lead);
-  line-height: var(--lh-snug);
-}
-
 .aisles {
+  grid-area: aisles;
+  inline-size: 100%;
+  max-inline-size: var(--container-max, 80rem);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--gutter);
+
   @include bp-down(md) {
-    grid-area: aisles;
-    padding: var(--sp-3) var(--gutter) var(--sp-4);
+    padding-block: var(--sp-3) var(--sp-4);
   }
 }
 
@@ -179,15 +123,20 @@
     gap: var(--sp-2);
   }
 
+  // A white card floating on the countertop.
   @include bp(md) {
     grid-auto-flow: column;
     grid-auto-columns: minmax(10.5rem, 1fr);
-    gap: 2px;
-    padding: 3px;
+    gap: 6px;
+    padding: 6px;
     overflow-x: auto;
-    border-radius: var(--r-md);
-    background-color: rgb(var(--c-dark-rgb) / 0.72);
-    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    background-color: rgb(255 255 255 / 0.92);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.8) inset,
+      0 14px 34px -14px rgb(84 52 24 / 0.38),
+      0 2px 6px rgb(84 52 24 / 0.08);
+    backdrop-filter: blur(10px);
     scroll-snap-type: x proximity;
     scrollbar-width: none;
 
@@ -214,40 +163,59 @@
   }
 }
 
+// Each universe keeps a colour of its own, on its dot.
 .aisle {
-  --tone: var(--c-white);
+  --tone: #1f8a46;
+  --brand: #1f8a46;
   display: grid;
-  gap: 1px;
+  gap: 2px;
   inline-size: 100%;
   padding: var(--sp-3) var(--sp-4);
-  border-radius: calc(var(--r-md) - 3px);
-  color: var(--c-white);
+  border-radius: 13px;
+  color: #2b211b;
   text-decoration: none;
   transition:
     background-color var(--d-fast) var(--ease-out),
-    color var(--d-fast) var(--ease-out);
+    color var(--d-fast) var(--ease-out),
+    box-shadow var(--d-fast) var(--ease-out);
+
+  &[data-tone='food'] {
+    --tone: #d8572a;
+  }
+  &[data-tone='packaging'] {
+    --tone: #b7834d;
+  }
+  &[data-tone='monin'] {
+    --tone: #8e1f3a;
+  }
+  &[data-tone='hygiene'] {
+    --tone: #2f86d0;
+  }
 
   @include bp-down(md) {
     justify-items: center;
     align-content: center;
     min-block-size: var(--tap-min);
     padding: var(--sp-1) var(--sp-2);
-    border-radius: var(--r-sm);
-    background-color: rgb(255 255 255 / 0.16);
+    border-radius: 12px;
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow: 0 6px 16px -10px rgb(84 52 24 / 0.45);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--c-white);
-    outline-offset: -2px;
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
   }
 
   &:hover {
-    background-color: rgb(255 255 255 / 0.12);
+    background-color: #f5eee5;
   }
 
+  // The chosen universe, in the brand's green.
   &.is-active {
-    background-color: var(--c-white);
-    color: var(--c-teal-900);
+    background-color: var(--brand);
+    color: var(--c-white);
+    box-shadow: 0 8px 18px -8px rgb(31 138 70 / 0.65);
   }
 }
 
@@ -263,34 +231,33 @@
   &::before {
     content: '';
     flex: none;
-    inline-size: 8px;
-    block-size: 8px;
+    inline-size: 9px;
+    block-size: 9px;
     border-radius: 50%;
     background-color: var(--tone);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone) 18%, transparent);
   }
-}
-
-.aisle.is-active .aisle__name::before {
-  background-color: var(--c-teal-900);
 }
 
 .aisle__count {
-  @include bp-down(md) {
-    display: none;
-  }
-
-  padding-inline-start: 1rem;
-  color: rgb(255 255 255 / 0.78);
+  padding-inline-start: calc(9px + var(--sp-2));
+  color: #8a7666;
   font-size: var(--fs-xs);
 
-  .is-active & {
-    color: var(--text-muted);
+  @include bp-down(md) {
+    padding-inline-start: 0;
   }
 }
 
-// -----------------------------------------------------------------------------
-// FAMILIES: a shelf of real products.
-// -----------------------------------------------------------------------------
+.aisle.is-active .aisle__count {
+  color: rgb(255 255 255 / 0.82);
+}
+
+.aisle.is-active .aisle__name::before {
+  background-color: var(--c-white);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.28);
+}
+
 .catalog {
   padding-block: clamp(var(--sp-6), 3vw, var(--sp-10)) var(--sp-16);
 }

@@ -72,6 +72,10 @@ public class QuoteLine {
     @Column(name = "unit_label", length = 20)
     private String unitLabel;
 
+    /** Where the price came from: the catalogue, or a named row of a price list (set by the quote agent). */
+    @Column(name = "price_source", length = 300)
+    private String priceSource;
+
     protected QuoteLine() {}
 
     public QuoteLine(CartItem item) {
@@ -95,6 +99,62 @@ public class QuoteLine {
     public Integer getPackQuantity() { return packQuantity; }
     public BigDecimal getPiecePrice() { return piecePrice; }
     public String getUnitLabel() { return unitLabel; }
+    public String getPriceSource() { return priceSource; }
+    public void setPriceSource(String priceSource) { this.priceSource = priceSource; }
+
+    /**
+     * Prices an unpriced line from a price list, whose prices are per piece: a
+     * pack line costs the piece price times the pieces in a pack.
+     */
+    public void applyPiecePrice(BigDecimal piece, String source) {
+        BigDecimal perSoldUnit = packQuantity == null ? piece : piece.multiply(BigDecimal.valueOf(packQuantity));
+        if (packQuantity != null) this.piecePrice = piece;
+        this.unitPrice = perSoldUnit.setScale(3, java.math.RoundingMode.HALF_UP);
+        this.lineTotal = this.unitPrice.multiply(BigDecimal.valueOf(quantity)).setScale(3, java.math.RoundingMode.HALF_UP);
+        this.priceSource = source;
+    }
+
+    /**
+     * The administrator's correction before the devis PDF: the wording, the
+     * quantity (lots on a lot line) and the price of what is sold (one lot on
+     * a lot line). A null price leaves the line "à confirmer".
+     */
+    public void adminEdit(String name, int quantity, BigDecimal price) {
+        boolean priceChanged = price == null ? unitPrice != null
+                : unitPrice == null || price.compareTo(unitPrice) != 0;
+        this.productName = name;
+        this.quantity = quantity;
+        if (price == null) {
+            this.unitPrice = null;
+            this.lineTotal = null;
+            if (packQuantity != null) this.piecePrice = null;
+            this.priceSource = null;
+            return;
+        }
+        this.unitPrice = price.setScale(3, java.math.RoundingMode.HALF_UP);
+        this.lineTotal = this.unitPrice.multiply(BigDecimal.valueOf(quantity)).setScale(3, java.math.RoundingMode.HALF_UP);
+        if (packQuantity != null) {
+            this.piecePrice = this.unitPrice.divide(BigDecimal.valueOf(packQuantity), 3, java.math.RoundingMode.HALF_UP);
+        }
+        if (priceChanged) this.priceSource = "Prix saisi par l'administrateur";
+    }
+
+    /** Forgets the catalogue's price: the quote agent prices every line from the price list alone. */
+    public void clearPrice() {
+        this.unitPrice = null;
+        this.lineTotal = null;
+        if (packQuantity != null) this.piecePrice = null;
+        this.priceSource = null;
+    }
+
+    /** The checked price of what is sold (one lot on a lot line), with where it comes from. */
+    public void applySoldUnitPrice(BigDecimal price, String source) {
+        this.unitPrice = price.setScale(3, java.math.RoundingMode.HALF_UP);
+        this.lineTotal = this.unitPrice.multiply(BigDecimal.valueOf(quantity)).setScale(3, java.math.RoundingMode.HALF_UP);
+        this.piecePrice = packQuantity == null ? null
+                : this.unitPrice.divide(BigDecimal.valueOf(packQuantity), 3, java.math.RoundingMode.HALF_UP);
+        this.priceSource = source;
+    }
 
     /** Pieces ordered on a pack line; null for a unit line. */
     public Long totalPieces() {

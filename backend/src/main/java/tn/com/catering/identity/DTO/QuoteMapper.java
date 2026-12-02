@@ -25,7 +25,9 @@ public class QuoteMapper {
                 quote.isHasUnpricedLines(),
                 quote.getLines().stream().map(this::toResponse).toList(),
                 quote.getCreatedAt(),
-                quote.getUpdatedAt());
+                quote.getUpdatedAt(),
+                quote.getDraftStatus(),
+                quote.getSentAt());
     }
 
     public QuoteLineResponse toResponse(QuoteLine line) {
@@ -43,6 +45,7 @@ public class QuoteMapper {
                 line.getPackQuantity(),
                 line.getPiecePrice(),
                 line.getUnitLabel(),
-                line.totalPieces());
+                line.totalPieces(),
+                line.getPriceSource());
     }
 }

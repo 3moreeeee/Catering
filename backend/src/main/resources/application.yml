@@ -86,6 +86,40 @@ app:
     background-removal: ${AI_BACKGROUND_REMOVAL:e-bgremove}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:90}
 
+  # Quote agent: drafts the e-mail answering each demande de devis, for an
+  # administrator to read and send. Any OpenAI-compatible endpoint; Groq by
+  # default. Without a key it still drafts, from a plain template.
+  quote-agent:
+    ai:
+      base-url: ${QUOTE_AI_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${QUOTE_AI_API_KEY:}
+      model: ${QUOTE_AI_MODEL:openai/gpt-oss-120b}
+      timeout-seconds: ${QUOTE_AI_TIMEOUT_SECONDS:60}
+    # Storefront address used in the links of the team's notifications.
+    public-url: ${APP_PUBLIC_URL:https://catering-red-sigma.vercel.app}
+  # Outgoing e-mail. MAIL_TRANSPORT=smtp (Gmail app password, company server)
+  # or brevo (HTTPS API, for hosts that block SMTP); anything else only logs.
+  mail:
+    transport: ${MAIL_TRANSPORT:log}
+    from: ${MAIL_FROM:}
+    smtp:
+      host: ${MAIL_SMTP_HOST:}
+      port: ${MAIL_SMTP_PORT:587}
+      username: ${MAIL_SMTP_USERNAME:}
+      password: ${MAIL_SMTP_PASSWORD:}
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+    # Encrypts the passwords of the sending accounts added in the back office.
+    # Without it the JWT secret is used; changing it means typing them again.
+    secret-key: ${MAIL_SECRET_KEY:}
+
+  # The Telegram bot of the quote agent. On a server with a public https
+  # address (Render: https://catering-4uyr.onrender.com) Telegram calls the
+  # webhook; without one (a computer) the server asks Telegram for news.
+  telegram:
+    webhook-base-url: ${TELEGRAM_WEBHOOK_BASE_URL:}
+    polling: ${TELEGRAM_POLLING:true}
+
 logging:
   level:
     org.springframework.security: INFO

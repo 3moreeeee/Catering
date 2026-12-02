@@ -117,7 +117,7 @@ public class PriceListParser {
             if (!draft.name().isBlank()) parts.add(new Word(draft.name(), 0, 0, draft.y()));
             parts.sort(Comparator.comparingDouble(Word::y));
             String fullName = String.join(" ", parts.stream().map(Word::text).toList());
-            String name = fullName.replaceFirst("^\\d{1,3}\\s+(?=\\D)", "").trim();
+            String name = clean(fullName).replaceFirst("^\\d{1,3}\\s+(?=\\D)", "").trim();
             String packaging = draft.packaging().toString().replaceAll("\\s+", " ").trim();
             Integer carton = quantity(packaging);
             Matcher trailing = Pattern.compile("\\s(\\d{1,5})$").matcher(name);
@@ -173,7 +173,16 @@ public class PriceListParser {
     }
 
     private static String join(List<Word> words) {
-        return String.join(" ", words.stream().map(Word::text).toList()).replaceAll("\\s+", " ").trim();
+        return clean(String.join(" ", words.stream().map(Word::text).toList()));
+    }
+
+    /**
+     * Unusual spaces (no-break, thin, zero-width) and unreadable glyphs read
+     * as plain spaces, so "Sirop de Fraise  25cl" is "Sirop de Fraise 25cl".
+     */
+    static String clean(String text) {
+        if (text == null) return null;
+        return text.replaceAll("[\\s\\u00A0\\u2000-\\u200B\\u202F\\u205F\\u3000\\uFEFF\\uFFFD\\p{Cc}]+", " ").trim();
     }
 
     // --- positioned words -----------------------------------------------------------

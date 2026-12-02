@@ -64,12 +64,15 @@ public class ProductImportService {
     private final Validator validator;
     private final PriceListRowRepository priceRows;
     private final PriceListParser priceListParser;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     public ProductImportService(ProductImportItemRepository items, ImageKitUploadService media,
                                 ProductImportWorker worker, AiImportSettings settings,
                                 ImportTaxonomyLoader catalogue, ProductService productService,
                                 ProductRepository products, Validator validator,
-                                PriceListRowRepository priceRows, PriceListParser priceListParser) {
+                                PriceListRowRepository priceRows, PriceListParser priceListParser,
+                                org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.priceRows = priceRows;
         this.priceListParser = priceListParser;
         this.items = items;
@@ -240,12 +243,14 @@ public class ProductImportService {
             }
         }
         priceRows.flush();
+        events.publishEvent(new PriceListsChangedEvent());
         return priceLists();
     }
 
     @Transactional
     public void deletePriceList(String listName) {
         priceRows.deleteByListName(listName);
+        events.publishEvent(new PriceListsChangedEvent());
     }
 
     // -------------------------------------------------------------------------

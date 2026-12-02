@@ -102,6 +102,31 @@ public class Quote {
     @OneToMany(mappedBy = "quote", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuoteLine> lines = new ArrayList<>();
 
+    // The quote agent's answer: an e-mail an administrator reads, corrects and
+    // sends. Nothing reaches the client before that click.
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "draft_status", length = 16)
+    private QuoteDraftStatus draftStatus;
+
+    @Column(name = "draft_subject", length = 300)
+    private String draftSubject;
+
+    @Column(name = "draft_body", columnDefinition = "text")
+    private String draftBody;
+
+    @Column(name = "draft_error", length = 500)
+    private String draftError;
+
+    @Column(name = "draft_generated_at")
+    private Instant draftGeneratedAt;
+
+    @Column(name = "sent_at")
+    private Instant sentAt;
+
+    @Column(name = "sent_to", length = 254)
+    private String sentTo;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -153,6 +178,32 @@ public class Quote {
     public String getAdminNote() { return adminNote; }
     public void setAdminNote(String adminNote) { this.adminNote = adminNote; }
     public List<QuoteLine> getLines() { return lines; }
+    public QuoteDraftStatus getDraftStatus() { return draftStatus == null ? QuoteDraftStatus.NONE : draftStatus; }
+    public void setDraftStatus(QuoteDraftStatus draftStatus) { this.draftStatus = draftStatus; }
+    public String getDraftSubject() { return draftSubject; }
+    public void setDraftSubject(String draftSubject) { this.draftSubject = draftSubject; }
+    public String getDraftBody() { return draftBody; }
+    public void setDraftBody(String draftBody) { this.draftBody = draftBody; }
+    public String getDraftError() { return draftError; }
+    public void setDraftError(String draftError) { this.draftError = draftError; }
+    public Instant getDraftGeneratedAt() { return draftGeneratedAt; }
+    public void setDraftGeneratedAt(Instant draftGeneratedAt) { this.draftGeneratedAt = draftGeneratedAt; }
+    public Instant getSentAt() { return sentAt; }
+    public void setSentAt(Instant sentAt) { this.sentAt = sentAt; }
+    public String getSentTo() { return sentTo; }
+    public void setSentTo(String sentTo) { this.sentTo = sentTo; }
+
+    /** The total of the priced lines, and whether any line is still without a price. */
+    public void recomputeTotal() {
+        BigDecimal total = BigDecimal.ZERO;
+        boolean unpriced = false;
+        for (QuoteLine line : lines) {
+            if (line.getLineTotal() == null) unpriced = true;
+            else total = total.add(line.getLineTotal());
+        }
+        this.totalAmount = total;
+        this.hasUnpricedLines = unpriced;
+    }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public long getVersion() { return version; }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import tn.com.catering.identity.entities.QuoteDraftStatus;
 import tn.com.catering.identity.entities.QuoteKind;
 import tn.com.catering.identity.entities.QuoteStatus;
 
@@ -24,4 +25,7 @@ public record QuoteResponse(
         boolean hasUnpricedLines,
         List<QuoteLineResponse> lines,
         Instant createdAt,
-        Instant updatedAt) {}
+        Instant updatedAt,
+        /** The quote agent's e-mail: NONE, PENDING, READY, FAILED or SENT. */
+        QuoteDraftStatus draftStatus,
+        Instant sentAt) {}

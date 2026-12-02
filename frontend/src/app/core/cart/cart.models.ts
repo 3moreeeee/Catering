@@ -69,7 +69,12 @@ export interface QuoteLine {
   readonly piecePrice?: number | null;
   readonly unitLabel?: string | null;
   readonly totalPieces?: number | null;
+  /** "Catalogue", or the price-list row the quote agent priced the line from. */
+  readonly priceSource?: string | null;
 }
+
+/** Where the quote agent's e-mail stands. */
+export type QuoteDraftStatus = 'NONE' | 'PENDING' | 'READY' | 'FAILED' | 'SENT';
 
 export interface Quote {
   readonly id: string;
@@ -89,6 +94,8 @@ export interface Quote {
   readonly lines: readonly QuoteLine[];
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly draftStatus?: QuoteDraftStatus;
+  readonly sentAt?: string | null;
 }
 
 export interface QuoteSubmitPayload {

@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import tn.com.catering.identity.entities.QuoteKind;
 import tn.com.catering.identity.entities.QuoteLine;
 import tn.com.catering.identity.person.Person;
 import tn.com.catering.identity.person.PersonRepository;
+import tn.com.catering.identity.quoteagent.QuoteSubmittedEvent;
 import tn.com.catering.identity.repositories.CartRepository;
 import tn.com.catering.identity.repositories.ProductRepository;
 import tn.com.catering.identity.repositories.QuoteRepository;
@@ -43,15 +45,18 @@ public class CartServiceImpl implements CartService {
     private final PersonRepository people;
     private final CartMapper cartMapper;
     private final QuoteMapper quoteMapper;
+    private final ApplicationEventPublisher events;
 
     public CartServiceImpl(CartRepository carts, ProductRepository products, QuoteRepository quotes,
-                           PersonRepository people, CartMapper cartMapper, QuoteMapper quoteMapper) {
+                           PersonRepository people, CartMapper cartMapper, QuoteMapper quoteMapper,
+                           ApplicationEventPublisher events) {
         this.carts = carts;
         this.products = products;
         this.quotes = quotes;
         this.people = people;
         this.cartMapper = cartMapper;
         this.quoteMapper = quoteMapper;
+        this.events = events;
     }
 
     @Override
@@ -153,7 +158,7 @@ public class CartServiceImpl implements CartService {
         // add-to-cart lazily opens a new one.
         cart.setStatus(CartStatus.CONVERTED);
 
-        return quoteMapper.toResponse(quotes.save(quote));
+        return submitted(quote);
     }
 
     @Override
@@ -191,7 +196,14 @@ public class CartServiceImpl implements CartService {
         quote.setCurrency(DEFAULT_CURRENCY);
         quote.setHasUnpricedLines(priced.hasUnpricedItems());
         priced.getItems().forEach(item -> quote.addLine(new QuoteLine(item)));
-        return quoteMapper.toResponse(quotes.save(quote));
+        return submitted(quote);
+    }
+
+    /** Saves the demande and lets the quote agent draft its answer once the transaction commits. */
+    private QuoteResponse submitted(Quote quote) {
+        Quote saved = quotes.save(quote);
+        events.publishEvent(new QuoteSubmittedEvent(saved.getId()));
+        return quoteMapper.toResponse(saved);
     }
 
     // -------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AdminApiService, Page } from '../../core/admin/admin-api.service';
 import { Quote, QuoteStatus } from '../../core/cart/cart.models';
 import { PackText } from '../../shared/utils/pack-text.service';
+import { QuoteDraftPanel } from './quote-draft-panel';
 
 /**
  * The devis inbox: every panier a client has submitted.
@@ -19,7 +20,7 @@ import { PackText } from '../../shared/utils/pack-text.service';
   selector: 'fk-quotes-admin-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective],
+  imports: [FormsModule, TranslocoDirective, QuoteDraftPanel],
   template: `
     <ng-container *transloco="let t">
       @if (error()) {
@@ -68,9 +69,16 @@ import { PackText } from '../../shared/utils/pack-text.service';
                     >
                     <span class="u-nums">{{ quote.createdAt.slice(0, 10) }}</span>
                     <span class="u-nums admin-quote__total">{{ money(quote.totalAmount) }}</span>
-                    <span class="admin-badge" [attr.data-status]="quote.status">{{
-                      t('dashboard.quoteStatus.' + quote.status)
-                    }}</span>
+                    <span class="admin-quote__badges">
+                      <span class="admin-badge" [attr.data-status]="quote.status">{{
+                        t('dashboard.quoteStatus.' + quote.status)
+                      }}</span>
+                      @if (quote.draftStatus === 'READY' || quote.draftStatus === 'FAILED') {
+                        <span class="admin-badge" [attr.data-draft]="quote.draftStatus">{{
+                          t('dashboard.draft.status.' + quote.draftStatus)
+                        }}</span>
+                      }
+                    </span>
                   </button>
 
                   @if (openId() === quote.id) {
@@ -115,7 +123,12 @@ import { PackText } from '../../shared/utils/pack-text.service';
                                     ><strong>{{ line.productName }}</strong
                                     ><small>{{
                                       line.reference || line.productSourceId
-                                    }}</small></span
+                                    }}</small>
+                                    @if (line.priceSource && line.priceSource !== 'Catalogue') {
+                                      <small class="admin-quote__source">{{
+                                        t('dashboard.draft.priceFrom', { source: line.priceSource })
+                                      }}</small>
+                                    }</span
                                   >
                                 </td>
                                 @if (line.saleMode === 'PACK_ONLY' && line.packQuantity) {
@@ -188,6 +201,8 @@ import { PackText } from '../../shared/utils/pack-text.service';
                           {{ saving() ? t('admin.saving') : t('admin.save') }}
                         </button>
                       </div>
+
+                      <fk-quote-draft-panel [quote]="quote" (changed)="reload(quote.id)" />
                     </div>
                   }
                 </li>
@@ -241,11 +256,23 @@ export class QuotesAdminPage {
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    const requested = inject(ActivatedRoute).snapshot.queryParamMap.get('status');
+    const query = inject(ActivatedRoute).snapshot.queryParamMap;
+    const requested = query.get('status');
     if (requested && (this.statuses as readonly string[]).includes(requested)) {
       this.status = requested as QuoteStatus;
     }
-    void this.load(0);
+    // The team's notification links straight to one demande, opened.
+    const open = query.get('open');
+    void this.load(0).then(() => {
+      const quote = open ? this.page()?.items.find((item) => item.id === open) : undefined;
+      if (quote) this.toggle(quote);
+    });
+  }
+
+  /** After a draft is sent or re-priced, the row shows the new status and totals. */
+  async reload(openId: string): Promise<void> {
+    await this.load(this.page()?.page ?? 0);
+    this.openId.set(openId);
   }
 
   async load(pageIndex: number): Promise<void> {

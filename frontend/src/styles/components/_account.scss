@@ -821,6 +821,31 @@
   }
 }
 
+.admin-quote__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.admin-quote__source {
+  color: var(--c-teal-900);
+}
+
+.admin-badge[data-draft='READY'] {
+  background: color-mix(in oklab, var(--c-teal-800) 16%, transparent);
+  color: var(--c-teal-900);
+}
+
+.admin-badge[data-draft='FAILED'] {
+  background: color-mix(in oklab, #c0392b 14%, transparent);
+  color: #9b2c1f;
+}
+
+.admin-badge[data-draft='SENT'] {
+  background: color-mix(in oklab, var(--c-teal-800) 28%, transparent);
+  color: var(--c-teal-900);
+}
+
 .admin-badge {
   display: inline-block;
   padding: 2px var(--sp-2);

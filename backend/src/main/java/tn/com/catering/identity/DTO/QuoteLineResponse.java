@@ -18,4 +18,6 @@ public record QuoteLineResponse(
         Integer packQuantity,
         BigDecimal piecePrice,
         String unitLabel,
-        Long totalPieces) {}
+        Long totalPieces,
+        /** "Catalogue", or the price-list row the quote agent priced the line from. */
+        String priceSource) {}

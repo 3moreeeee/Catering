@@ -12,6 +12,8 @@ import tn.com.catering.identity.entities.Quote;
 import tn.com.catering.identity.entities.QuoteStatus;
 
 public interface QuoteRepository extends JpaRepository<Quote, UUID> {
+
+    java.util.Optional<Quote> findByReference(String reference);
     List<Quote> findByPersonIdOrderByCreatedAtDesc(UUID personId);
     Page<Quote> findAllByOrderByCreatedAtDesc(Pageable pageable);
     Page<Quote> findByStatusOrderByCreatedAtDesc(QuoteStatus status, Pageable pageable);

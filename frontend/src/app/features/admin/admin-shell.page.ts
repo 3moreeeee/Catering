@@ -59,6 +59,18 @@ import { LocalizedRouter } from '../../core/i18n/localized-router.service';
                           d="M14 2H6v20h14V8h-6V2Zm2 .4L19.6 6H16V2.4ZM8.5 11.5h9V13h-9v-1.5Zm0 4h9V17h-9v-1.5Z"
                         />
                       }
+                      @case ('agent') {
+                        <!-- An envelope with the importer's spark: the AI writes the e-mails. -->
+                        <path
+                          d="M3 6h12v2H5v10h14v-5h2v7H3V6Zm2 2 7 5 3.2-2.3 1.2 1.6L12 15.5 5 10.5V8Zm13-7 .9 2.6L21.5 4.5l-2.6.9L18 8l-.9-2.6-2.6-.9 2.6-.9L18 1Z"
+                        />
+                      }
+                      @case ('prices') {
+                        <!-- A price tag with a tick: each product's price, checked. -->
+                        <path
+                          d="M3 3h8.6l9.4 9.4-8.6 8.6L3 11.6V3Zm2 2v5.8l7.4 7.4 5.8-5.8L10.8 5H5Zm2.5 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm2.3 6.2 1.4-1.4 1.6 1.6 3.3-3.3 1.4 1.4-4.7 4.7-3-3Z"
+                        />
+                      }
                       @case ('users') {
                         <path
                           d="M16 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 1c-3.3 0-6 1.8-6 4v3h12v-3c0-2.2-2.7-4-6-4ZM8 15c-3.3 0-6 1.8-6 4v2h6v-3c0-1 .4-2 1.1-2.8L8 15Z"
@@ -110,6 +122,8 @@ export class AdminShellPage {
     { path: 'admin/import', label: 'dashboard.tabs.aiImport', icon: 'ai', exact: false },
     { path: 'admin/offers', label: 'dashboard.tabs.offers', icon: 'offers', exact: false },
     { path: 'admin/quotes', label: 'dashboard.tabs.quotes', icon: 'quotes', exact: false },
+    { path: 'admin/prices', label: 'dashboard.tabs.prices', icon: 'prices', exact: false },
+    { path: 'admin/agent', label: 'dashboard.tabs.agent', icon: 'agent', exact: false },
     { path: 'admin/users', label: 'dashboard.tabs.users', icon: 'users', exact: false },
   ] as const;
 

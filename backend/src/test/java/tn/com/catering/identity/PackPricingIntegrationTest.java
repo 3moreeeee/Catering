@@ -52,6 +52,9 @@ class PackPricingIntegrationTest {
             }
             """;
 
+    @Autowired
+    tn.com.catering.identity.quoteagent.QuoteAgentSettingsRepository agentSettings;
+
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired QuoteRepository quotes;
@@ -66,6 +69,12 @@ class PackPricingIntegrationTest {
         carts.deleteAll();
         products.deleteAll();
         admin = login();
+
+        // The quote agent reprices a demande from the price-list PDF; these
+        // tests are about the cart, so it is switched off.
+        var agent = new tn.com.catering.identity.quoteagent.QuoteAgentSettings();
+        agent.setEnabled(false);
+        agentSettings.save(agent);
     }
 
     @Test

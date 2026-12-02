@@ -59,6 +59,9 @@ class CatalogAndCartIntegrationTest {
             """;
 
     @Autowired
+    tn.com.catering.identity.quoteagent.QuoteAgentSettingsRepository agentSettings;
+
+    @Autowired
     MockMvc mvc;
 
     @Autowired
@@ -87,6 +90,12 @@ class CatalogAndCartIntegrationTest {
         carts.deleteAll();
         products.deleteAll();
         admin = login("admin@fk.test", "AdminPassword123!");
+
+        // The quote agent reprices a demande from the price-list PDF; these
+        // tests are about the cart, so it is switched off.
+        var agent = new tn.com.catering.identity.quoteagent.QuoteAgentSettings();
+        agent.setEnabled(false);
+        agentSettings.save(agent);
     }
 
     @Test

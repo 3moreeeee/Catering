@@ -1,27 +1,25 @@
 <ng-container *transloco="let t">
   <section class="hero">
-    @for (scene of heroScenes; track scene) {
-      <img
-        class="hero__image"
-        [class.is-active]="heroScene() === scene"
-        [attr.data-scene]="scene"
-        [src]="'/img/catalogue/v4/' + scene + '.webp'"
-        [attr.srcset]="
-          '/img/catalogue/v4/' +
-          scene +
-          '-1000.webp 1000w, /img/catalogue/v4/' +
-          scene +
-          '.webp 2200w'
-        "
-        sizes="100vw"
-        width="2200"
-        height="1228"
-        alt=""
-        [attr.fetchpriority]="heroScene() === scene ? 'high' : null"
-        [attr.loading]="heroScene() === scene ? null : 'lazy'"
-        decoding="async"
-      />
-    }
+    <!-- One banner per division, shown whole: its products already sit centred
+         across the width. The banners share one frame, so they cross-fade. -->
+    <div class="hero__scene">
+      @for (scene of heroScenes; track scene) {
+        <img
+          class="hero__image"
+          [class.is-active]="heroScene() === scene"
+          [attr.data-scene]="scene"
+          [src]="'/img/catalogue/v7/' + scene + '.webp'"
+          [attr.srcset]="'/img/catalogue/v7/' + scene + '-960.webp 960w, /img/catalogue/v7/' + scene + '.webp 1920w'"
+          sizes="100vw"
+          width="1920"
+          height="600"
+          alt=""
+          [attr.fetchpriority]="heroScene() === scene ? 'high' : null"
+          [attr.loading]="heroScene() === scene ? null : 'lazy'"
+          decoding="async"
+        />
+      }
+    </div>
 
     <div class="container hero__inner">
       <nav class="hero__crumbs" [attr.aria-label]="t('nav.breadcrumb')">
@@ -38,16 +36,8 @@
         </ol>
       </nav>
 
-      <header class="hero__text">
-        <h1 class="hero__title">{{ heading() }}</h1>
-        <p class="hero__lead">
-          @if (category(); as current) {
-            {{ current.description | localized }}
-          } @else {
-            {{ t('catalog.guide') }}
-          }
-        </p>
-      </header>
+      <!-- The scene speaks for the page; the heading stays for screen readers and search. -->
+      <h1 class="u-visually-hidden">{{ heading() }}</h1>
 
       <!-- The aisles: what a buyer chooses first. Real links, so they work before
            hydration and crawlers can follow them. -->
