@@ -50,21 +50,25 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
-    void biggestFirstAndOneProductsSizesSideBySide() {
+    void every1LThenEvery70clThenEvery25cl() {
         List<Item> syrups = List.of(
                 item(1, "Sirop Blue Curaçao MONIN 25cl"),
                 item(2, "Sirop de caramel MONIN 25cl"),
                 item(3, "Sirop de fraise MONIN 70cl"),
                 item(4, "Sirop de caramel MONIN 70cl"),
                 item(5, "Sirop de chocolat MONIN 1L"),
-                item(6, "Le Concentré MONIN Thé Citron 70cl"));
+                item(6, "Le Concentré MONIN Thé Citron 70cl"),
+                item(7, "Sirop de Grenadine MONIN 25cl"),
+                item(8, "Sirop de Grenadine MONIN 70cl"));
         assertThat(names(syrups)).containsExactly(
                 "Sirop de chocolat MONIN 1L",
                 "Le Concentré MONIN Thé Citron 70cl",
                 "Sirop de caramel MONIN 70cl",
-                "Sirop de caramel MONIN 25cl",
                 "Sirop de fraise MONIN 70cl",
-                "Sirop Blue Curaçao MONIN 25cl");
+                "Sirop de Grenadine MONIN 70cl",
+                "Sirop Blue Curaçao MONIN 25cl",
+                "Sirop de caramel MONIN 25cl",
+                "Sirop de Grenadine MONIN 25cl");
     }
 
     @Test
@@ -112,11 +116,46 @@ class CatalogueMerchandisingTest {
                 new Item(new UUID(9, 2), "monin", "fruit-purees", "Purée de cassis MONIN 1L", true),
                 new Item(new UUID(9, 3), "monin", null, "Le Concentré de Thé Framboise MONIN 70cl", true),
                 new Item(new UUID(9, 4), "monin", "syrups", "Sirop de caramel MONIN 70cl", true));
+        // The concentrate has no family: it is shelved with the syrups.
         assertThat(names(monin)).containsExactly(
+                "Le Concentré de Thé Framboise MONIN 70cl",
                 "Sirop de caramel MONIN 70cl",
                 "Purée de cassis MONIN 1L",
-                "Le Concentré de Thé Framboise MONIN 70cl",
                 "Shaker MONIN");
+    }
+
+    @Test
+    void everyGloveSitsTogether() {
+        List<Item> hygiene = List.of(
+                new Item(new UUID(10, 1), "hygiene", "vinyl-gloves", "Gants en vinyle", true),
+                new Item(new UUID(10, 2), "hygiene", "masks", "Masque de protection bleu", true),
+                new Item(new UUID(10, 3), "hygiene", "latex-gloves", "Gants en latex (boîte de 100)", true),
+                new Item(new UUID(10, 4), "hygiene", "footwear", "Surchaussures en plastique bleu", true),
+                new Item(new UUID(10, 5), "hygiene", "nitrile-gloves", "Gants en nitrile bleus", true));
+        assertThat(names(hygiene)).containsExactly(
+                "Gants en nitrile bleus",
+                "Gants en latex (boîte de 100)",
+                "Gants en vinyle",
+                "Masque de protection bleu",
+                "Surchaussures en plastique bleu");
+    }
+
+    @Test
+    void cupsSitTogetherAndLengthsGoFromTheLongest() {
+        List<Item> packaging = List.of(
+                new Item(new UUID(11, 1), "packaging", "paper-cups", "Gobelets en carton 125ml SENSO", true),
+                new Item(new UUID(11, 2), "packaging", "picks", "Brochette en bois 20 cm", true),
+                new Item(new UUID(11, 3), "packaging", "eps-cups", "Gobelet EPS", true),
+                new Item(new UUID(11, 4), "packaging", "pet-cups", "Gobelet cylindrique 50 ml", true),
+                new Item(new UUID(11, 5), "packaging", "picks", "Brochette en bois 25 cm", true),
+                new Item(new UUID(11, 6), "packaging", "cutting-boards", "Planche à découper", true));
+        assertThat(names(packaging)).containsExactly(
+                "Gobelet cylindrique 50 ml",
+                "Gobelets en carton 125ml SENSO",
+                "Gobelet EPS",
+                "Brochette en bois 25 cm",
+                "Brochette en bois 20 cm",
+                "Planche à découper");
     }
 
     @Test
@@ -140,6 +179,12 @@ class CatalogueMerchandisingTest {
         assertThat(CatalogueMerchandising.size("Purée MONIN 1,36 kg")).isEqualTo(1360);
         assertThat(CatalogueMerchandising.size("Moutarde DIJONA 200g")).isEqualTo(200);
         assertThat(CatalogueMerchandising.size("Shaker MONIN")).isEqualTo(Double.MAX_VALUE);
+        assertThat(CatalogueMerchandising.size("Verrine ronde/carrée 60cc")).isEqualTo(60);
+        assertThat(CatalogueMerchandising.size("Brochette en bois 25 cm")).isEqualTo(Double.MAX_VALUE);
+        assertThat(CatalogueMerchandising.length("Brochette en bois 25 cm")).isEqualTo(250);
+        assertThat(CatalogueMerchandising.length("Papier dentelle rond 114 mm")).isEqualTo(114);
+        assertThat(CatalogueMerchandising.length("Film étirable SB 30 cm x 100 m")).isEqualTo(100_000);
+        assertThat(CatalogueMerchandising.length("Bol à soupe en kraft 500 ml")).isEqualTo(-1);
     }
 
     @Test
