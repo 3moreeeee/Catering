@@ -11,7 +11,8 @@ export interface HeroSlide {
   readonly productSlug?: string;
   /**
    * A division's whole-width photograph (/img/home/banners/family/<stem>.webp,
-   * 2000×667, and -1000.webp): shown alone, with only a button to the division.
+   * 2000×667, and -1000.webp). Its text (`.lead` too) sits in the clear space on
+   * the left, and a click anywhere on it opens the division.
    */
   readonly banner?: string;
 }

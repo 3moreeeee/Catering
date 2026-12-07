@@ -324,38 +324,64 @@
   }
 }
 
-// A division's whole photograph: nothing is written over it. Its title stays
-// for screen readers, and its button covers the whole picture, so a click
-// anywhere on the banner opens the division.
+// A division's whole photograph. Its products stand on the right, so its text
+// sits in the clear space on the left (under the photograph on a phone), and a
+// click anywhere on the banner still opens the division.
 .slide__banner {
   object-position: center center !important;
 }
 
 .slide:has(.slide__banner) {
   position: relative;
+
+  @include bp-down(lg) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
 }
 
 .slide:has(.slide__banner) .slide__media {
   @include bp-down(lg) {
+    grid-row: 1;
+    grid-column: 1;
     aspect-ratio: 3 / 1;
   }
 }
 
 .slide__copy--banner {
-  position: absolute !important;
-  inset: 0;
-  inline-size: auto !important;
-  padding: 0 !important;
+  @include bp-down(lg) {
+    grid-row: 2;
+    grid-column: 1;
+  }
 
-  .slide__tag,
+  @include bp(lg) {
+    inline-size: 27%;
+    gap: var(--sp-2);
+    padding-inline: clamp(2rem, 4.5vw, 5.5rem) 0;
+  }
+
   .slide__title {
-    @include visually-hidden;
+    @include bp(lg) {
+      font-size: clamp(1.5rem, 0.6rem + 1.6vw, 2.5rem);
+    }
   }
 
   .slide__cta {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    border-radius: 0;
+    margin-block-start: var(--sp-2);
   }
+}
+
+// The photograph opens the division too (the button is the link for keyboards
+// and screen readers, so this one is hidden from them).
+.slide__banner-link {
+  display: block;
+  block-size: 100%;
+}
+
+.slide__lead {
+  margin: 0;
+  max-inline-size: 34ch;
+  color: var(--c-ink-700);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
 }

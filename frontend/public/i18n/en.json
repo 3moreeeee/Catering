@@ -69,24 +69,28 @@
           "product": "Food",
           "title": "Sauces, condiments and canned goods",
           "cta": "See food",
+          "lead": "Thai Pride and Mayor sauces, Dijona mustards: sizes made for food service.",
           "alt": "Mayor mayonnaise, ketchup and barbecue sauce, Dijona mustard and Thai Pride sauces"
         },
         "packaging": {
           "product": "Packaging",
           "title": "Packaging and disposable tableware",
           "cta": "See packaging",
+          "lead": "Bowls, trays, cups, verrines and picks for takeaway and service.",
           "alt": "Bowls, trays, cups and picks of the packaging range"
         },
         "monin": {
           "product": "MONIN",
           "title": "MONIN syrups, purées and sauces",
           "cta": "See MONIN",
+          "lead": "For cafés, bars, hotels and pastry shops.",
           "alt": "MONIN syrups, fruit purées and sauces"
         },
         "hygiene": {
           "product": "Hygiene",
           "title": "Kitchen hygiene and protection",
           "cta": "See hygiene",
+          "lead": "Gloves, chef hats, hairnets, masks and shoe covers for safe work.",
           "alt": "Calot cap, chef hats, hairnet, shoe covers, gloves, coat, apron and masks of the hygiene range"
         }
       }

@@ -30,22 +30,29 @@
             <div class="slide__media">
               @if (mounted().has(i)) {
                 @if (slide.banner) {
-                  <img
-                    class="slide__banner"
-                    [src]="'/img/home/banners/family/' + slide.banner + '.webp'"
-                    [attr.srcset]="
-                      '/img/home/banners/family/' +
-                      slide.banner +
-                      '-1000.webp 1000w, /img/home/banners/family/' +
-                      slide.banner +
-                      '.webp 2000w'
-                    "
-                    sizes="min(100vw, 2000px)"
-                    width="2000"
-                    height="667"
-                    [alt]="t(copy + '.alt')"
-                    decoding="async"
-                  />
+                  <a
+                    class="slide__banner-link"
+                    [routerLink]="slideLink(slide, i)"
+                    tabindex="-1"
+                    aria-hidden="true"
+                  >
+                    <img
+                      class="slide__banner"
+                      [src]="'/img/home/banners/family/' + slide.banner + '.webp'"
+                      [attr.srcset]="
+                        '/img/home/banners/family/' +
+                        slide.banner +
+                        '-1000.webp 1000w, /img/home/banners/family/' +
+                        slide.banner +
+                        '.webp 2000w'
+                      "
+                      sizes="min(100vw, 2000px)"
+                      width="2000"
+                      height="667"
+                      [alt]="t(copy + '.alt')"
+                      decoding="async"
+                    />
+                  </a>
                 } @else {
                   <picture>
                     <source
@@ -81,6 +88,9 @@
                 {{ t(copy + '.product') }}
               </p>
               <h2 class="slide__title">{{ t(copy + '.title') }}</h2>
+              @if (slide.banner) {
+                <p class="slide__lead">{{ t(copy + '.lead') }}</p>
+              }
               <a class="btn btn--lg slide__cta" [routerLink]="slideLink(slide, i)">
                 {{ t(copy + '.cta') }}
                 <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true">

@@ -50,41 +50,73 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
-    void oneSizeSitsTogetherWithinAFamily() {
+    void biggestFirstAndOneProductsSizesSideBySide() {
         List<Item> syrups = List.of(
-                item(1, "Sirop de vanille MONIN 1L"),
-                item(2, "Sirop de fraise MONIN 70cl"),
-                item(3, "Sirop de caramel MONIN 1L"),
-                item(4, "Sirop de menthe MONIN 70cl"),
-                item(5, "Sirop de coco MONIN 25cl"));
-        List<String> arranged = CatalogueMerchandising.arrange(syrups, DAY).stream()
-                .map(id -> syrups.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().name())
-                .toList();
-        assertThat(arranged).containsExactly(
-                "Sirop de coco MONIN 25cl",
+                item(1, "Sirop Blue Curaçao MONIN 25cl"),
+                item(2, "Sirop de caramel MONIN 25cl"),
+                item(3, "Sirop de fraise MONIN 70cl"),
+                item(4, "Sirop de caramel MONIN 70cl"),
+                item(5, "Sirop de chocolat MONIN 1L"),
+                item(6, "Le Concentré MONIN Thé Citron 70cl"));
+        assertThat(names(syrups)).containsExactly(
+                "Sirop de chocolat MONIN 1L",
+                "Le Concentré MONIN Thé Citron 70cl",
+                "Sirop de caramel MONIN 70cl",
+                "Sirop de caramel MONIN 25cl",
                 "Sirop de fraise MONIN 70cl",
-                "Sirop de menthe MONIN 70cl",
-                "Sirop de caramel MONIN 1L",
-                "Sirop de vanille MONIN 1L");
+                "Sirop Blue Curaçao MONIN 25cl");
     }
 
     @Test
-    void oneKindSitsTogetherWithSizesRising() {
-        List<Item> condiments = List.of(
-                item(1, "Moutarde de Dijon DIJONA 850g"),
-                item(2, "Sauce barbecue MAYOR 350ml"),
-                item(3, "Moutarde de Dijon DIJONA 200g"),
-                item(4, "Sauce soja THAI PRIDE 295 ml"),
-                item(5, "Ketchup MAYOR 350 ml"));
-        List<String> arranged = CatalogueMerchandising.arrange(condiments, DAY).stream()
-                .map(id -> condiments.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().name())
-                .toList();
-        assertThat(arranged).containsExactly(
-                "Ketchup MAYOR 350 ml",
-                "Moutarde de Dijon DIJONA 200g",
+    void oneCannedProductShowsItsSizesFromTheBiggest() {
+        List<Item> canned = List.of(
+                food(1, "canned", "Haricots blancs EMPORIUM 25 g"),
+                food(2, "canned", "Maïs doux EMPORIUM 184 g"),
+                food(3, "canned", "Haricots blancs EMPORIUM 100 g"),
+                food(4, "canned", "Haricots blancs EMPORIUM 50 g"),
+                food(5, "canned", "Maïs doux EMPORIUM 850 g"));
+        assertThat(names(canned)).containsExactly(
+                "Maïs doux EMPORIUM 850 g",
+                "Maïs doux EMPORIUM 184 g",
+                "Haricots blancs EMPORIUM 100 g",
+                "Haricots blancs EMPORIUM 50 g",
+                "Haricots blancs EMPORIUM 25 g");
+    }
+
+    @Test
+    void foodFollowsTheClientsFamilyOrder() {
+        List<Item> food = List.of(
+                food(1, "red-beans", "Haricots rouges EMPORIUM 184g"),
+                food(2, "ketchup", "Ketchup MAYOR 350 ml"),
+                food(3, "mustard", "Moutarde de Dijon DIJONA 200g"),
+                food(4, "balsamic-vinegar", "Vinaigre balsamique VARVELLO 3L"),
+                food(5, "asian-sauces", "Sauce pimentée Sriracha THAI PRIDE 200 ml"),
+                food(6, "mustard", "Moutarde de Dijon DIJONA 850g"),
+                food(7, "asian-sauces", "Sauce Huître Supreme THAI PRIDE 295 ml"),
+                food(8, "red-beans", "Haricots rouges EMPORIUM"));
+        assertThat(names(food)).containsExactly(
+                "Sauce Huître Supreme THAI PRIDE 295 ml",
+                "Sauce pimentée Sriracha THAI PRIDE 200 ml",
+                "Vinaigre balsamique VARVELLO 3L",
                 "Moutarde de Dijon DIJONA 850g",
-                "Sauce soja THAI PRIDE 295 ml",
-                "Sauce barbecue MAYOR 350ml");
+                "Moutarde de Dijon DIJONA 200g",
+                "Ketchup MAYOR 350 ml",
+                "Haricots rouges EMPORIUM 184g",
+                "Haricots rouges EMPORIUM");
+    }
+
+    @Test
+    void moninOpensWithSyrupsAndClosesWithBarTools() {
+        List<Item> monin = List.of(
+                new Item(new UUID(9, 1), "monin", "bar-tools", "Shaker MONIN", true),
+                new Item(new UUID(9, 2), "monin", "fruit-purees", "Purée de cassis MONIN 1L", true),
+                new Item(new UUID(9, 3), "monin", null, "Le Concentré de Thé Framboise MONIN 70cl", true),
+                new Item(new UUID(9, 4), "monin", "syrups", "Sirop de caramel MONIN 70cl", true));
+        assertThat(names(monin)).containsExactly(
+                "Sirop de caramel MONIN 70cl",
+                "Purée de cassis MONIN 1L",
+                "Le Concentré de Thé Framboise MONIN 70cl",
+                "Shaker MONIN");
     }
 
     @Test
@@ -92,19 +124,6 @@ class CatalogueMerchandisingTest {
         List<UUID> arranged = CatalogueMerchandising.arrange(catalogue, DAY);
         long orderable = catalogue.stream().filter(Item::orderable).count();
         assertThat(arranged.subList(0, (int) orderable)).allMatch(id -> byId.get(id).orderable());
-    }
-
-    @Test
-    void promotedProductsLeadTheirFamily() {
-        List<Item> orderable = arrangedItems().stream().filter(Item::orderable).toList();
-        for (int i = 1; i < orderable.size(); i++) {
-            Item before = orderable.get(i - 1);
-            Item item = orderable.get(i);
-            boolean sameFamily = before.division().equals(item.division()) && before.family().equals(item.family());
-            if (sameFamily && item.promoted()) {
-                assertThat(before.promoted()).as("%s is promoted but follows %s", item.name(), before.name()).isTrue();
-            }
-        }
     }
 
     @Test
@@ -124,14 +143,28 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
-    void stemIgnoresSizesAndAccents() {
-        assertThat(CatalogueMerchandising.stem("Caissettes à Pâtisserie blanche N°5- LES 250 PIÈCES"))
-                .isEqualTo(CatalogueMerchandising.stem("Caissettes à Pâtisserie blanche N°7- LES 250 PIÈCES"))
-                .isEqualTo("caissettes patisserie");
+    void lineIgnoresSizesPacksAndAccents() {
+        assertThat(CatalogueMerchandising.line("Verrine cube 150 ml - Le lot de 50 pièces"))
+                .isEqualTo(CatalogueMerchandising.line("Verrine cube 100 ml"))
+                .isEqualTo("verrine cube");
+        assertThat(CatalogueMerchandising.line("Haricots rouges EMPORIUM 184g"))
+                .isEqualTo(CatalogueMerchandising.line("Haricots rouges EMPORIUM"));
+        assertThat(CatalogueMerchandising.line("Sirop de Caramel Salé MONIN 70cl"))
+                .isNotEqualTo(CatalogueMerchandising.line("Sirop de caramel MONIN 70cl"));
     }
 
     private static Item item(int index, String name) {
-        return new Item(new UUID(7, index), "monin", "syrups", name, false, true);
+        return new Item(new UUID(7, index), "monin", "syrups", name, true);
+    }
+
+    private static Item food(int index, String family, String name) {
+        return new Item(new UUID(8, index), "food", family, name, true);
+    }
+
+    private static List<String> names(List<Item> items) {
+        return CatalogueMerchandising.arrange(items, DAY).stream()
+                .map(id -> items.stream().filter(item -> item.id().equals(id)).findFirst().orElseThrow().name())
+                .toList();
     }
 
     private List<Item> arrangedItems() {
@@ -145,7 +178,7 @@ class CatalogueMerchandisingTest {
             for (int i = 0; i < size; i++) {
                 String line = division + "alpha" + (char) ('a' + i / 3 % 26) + (char) ('a' + i / 78);
                 items.add(new Item(new UUID(division.hashCode(), i), division, "family" + i % 5,
-                        line + " produit N" + i, i == 1, i % 17 != 16));
+                        line + " produit N" + i, i % 17 != 16));
             }
         });
         return items;

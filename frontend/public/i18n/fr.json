@@ -69,24 +69,28 @@
           "product": "Agro-alimentaire",
           "title": "Sauces, condiments et conserves",
           "cta": "Voir l’agro-alimentaire",
+          "lead": "Sauces Thai Pride et Mayor, moutardes Dijona : des formats pensés pour la restauration.",
           "alt": "Mayonnaise, ketchup et sauce barbecue Mayor, moutarde Dijona et sauces Thai Pride"
         },
         "packaging": {
           "product": "Emballage",
           "title": "Emballages et vaisselle jetable",
           "cta": "Voir les emballages",
+          "lead": "Bols, barquettes, gobelets, verrines et piques pour la vente à emporter et le service.",
           "alt": "Bols, barquettes, gobelets et piques de la gamme emballage"
         },
         "monin": {
           "product": "MONIN",
           "title": "Sirops, purées et sauces MONIN",
           "cta": "Voir MONIN",
+          "lead": "Pour les cafés, les bars, les hôtels et les pâtisseries.",
           "alt": "Sirops, purées de fruits et sauces MONIN"
         },
         "hygiene": {
           "product": "Hygiène",
           "title": "Hygiène et protection en cuisine",
           "cta": "Voir l’hygiène",
+          "lead": "Gants, toques, charlottes, masques et surchaussures pour travailler en sécurité.",
           "alt": "Calot, toques, charlotte, surchaussures, gants, blouse, tablier et masques de la gamme hygiène"
         }
       }

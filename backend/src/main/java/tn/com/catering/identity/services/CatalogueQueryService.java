@@ -143,34 +143,17 @@ public class CatalogueQueryService {
                         product.get("categoryId").alias("division"),
                         product.get("subcategoryId").alias("family"),
                         product.get("nameFr").alias("name"),
-                        product.get("featured").alias("featured"),
                         product.get("price").alias("price"),
-                        product.get("offerActive").alias("offerActive"),
-                        product.get("offerPrice").alias("offerPrice"),
-                        product.get("offerStartsAt").alias("offerStartsAt"),
-                        product.get("offerEndsAt").alias("offerEndsAt"),
                         product.get("stockQuantity").alias("stock"),
                         cb.<Integer>selectCase().when(cb.isNotEmpty(images), 1).otherwise(0).alias("hasImage"))
                 .where(filters(cb, rows, product, query, visibility));
-        Instant now = Instant.now();
         return entityManager.createQuery(rows).getResultList().stream().map(row -> {
             java.math.BigDecimal price = row.get("price", java.math.BigDecimal.class);
             Integer stock = row.get("stock", Integer.class);
             boolean orderable = price != null && row.get("hasImage", Integer.class) == 1 && (stock == null || stock > 0);
-            boolean promoted = row.get("featured", Boolean.class) || offerIsLive(row, price, now);
             return new CatalogueMerchandising.Item(row.get("id", UUID.class), row.get("division", String.class),
-                    row.get("family", String.class), row.get("name", String.class), promoted, orderable);
+                    row.get("family", String.class), row.get("name", String.class), orderable);
         }).toList();
-    }
-
-    private static boolean offerIsLive(Tuple row, java.math.BigDecimal price, Instant now) {
-        java.math.BigDecimal offer = row.get("offerPrice", java.math.BigDecimal.class);
-        Instant starts = row.get("offerStartsAt", Instant.class);
-        Instant ends = row.get("offerEndsAt", Instant.class);
-        return row.get("offerActive", Boolean.class)
-                && price != null && offer != null && offer.compareTo(price) < 0
-                && (starts == null || !starts.isAfter(now))
-                && (ends == null || ends.isAfter(now));
     }
 
     public FacetSetResponse facets(CatalogQuery query) {
