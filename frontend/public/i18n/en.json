@@ -65,53 +65,29 @@
           "cta": "Browse the catalogue",
           "alt": "Catalogue products gathered on a counter: MONIN syrups and purées, Mayor and Thai Pride sauces, Dijona mustard, kraft packaging, cups and a hygiene mask."
         },
-        "dijona": {
-          "product": "Dijona strong Dijon mustard · 200 g",
-          "title": "The flavour that lifts your creations",
-          "cta": "Discover the mustard",
-          "alt": "Jar of Dijona strong Dijon mustard 200 g next to a roast beef sandwich."
+        "food": {
+          "product": "Food",
+          "title": "Sauces, condiments and canned goods",
+          "cta": "See food",
+          "alt": "Mayor mayonnaise, ketchup and barbecue sauce, Dijona mustard and Thai Pride sauces"
         },
-        "mayor": {
-          "product": "Mayor mayonnaise · 350 ml",
-          "title": "The essential for indulgent breaks",
-          "cta": "Discover the mayonnaise",
-          "alt": "Bottle of Mayor mayonnaise 350 ml next to a burger and fries."
+        "packaging": {
+          "product": "Packaging",
+          "title": "Packaging and disposable tableware",
+          "cta": "See packaging",
+          "alt": "Bowls, trays, cups and picks of the packaging range"
         },
-        "moninFraise": {
-          "product": "MONIN strawberry syrup · 1 L",
-          "title": "Colour in every drink",
-          "cta": "Discover MONIN",
-          "alt": "Bottle of MONIN strawberry syrup 1 L next to an iced strawberry drink."
+        "monin": {
+          "product": "MONIN",
+          "title": "MONIN syrups, purées and sauces",
+          "cta": "See MONIN",
+          "alt": "MONIN syrups, fruit purées and sauces"
         },
-        "moninPassion": {
-          "product": "MONIN passion fruit syrup · 1 L",
-          "title": "A tropical touch for your menu",
-          "cta": "See the syrup",
-          "alt": "Bottle of MONIN passion fruit syrup 1 L next to an iced drink."
-        },
-        "bolKraft": {
-          "product": "Kraft salad bowl 500 ml, PET lid · pack of 50",
-          "title": "Beautiful presentation, even to go",
-          "cta": "See the bowls",
-          "alt": "Brown kraft salad bowl with a clear PET lid, next to a mixed salad."
-        },
-        "gobeletsPet": {
-          "product": "PET cup 350 ml with lid · pack of 50",
-          "title": "Your drinks, ready to serve",
-          "cta": "See the cups",
-          "alt": "Stacks of clear PET cups with lids, and a berry smoothie."
-        },
-        "gantsNitrile": {
-          "product": "Nitrile gloves · pack of 100",
-          "title": "Equip your teams every day",
-          "cta": "See the gloves",
-          "alt": "Hand wearing a blue nitrile glove in a professional kitchen."
-        },
-        "coiffes": {
-          "product": "Non-woven bouffant caps · pack of 100",
-          "title": "The essentials of food prep",
-          "cta": "See the caps",
-          "alt": "White non-woven disposable caps on a stainless steel worktop."
+        "hygiene": {
+          "product": "Hygiene",
+          "title": "Kitchen hygiene and protection",
+          "cta": "See hygiene",
+          "alt": "Calot cap, chef hats, hairnet, shoe covers, gloves, coat, apron and masks of the hygiene range"
         }
       }
     },
@@ -269,12 +245,12 @@
           "alt": "Stainless steel worktop with nitrile gloves, hair caps and trays."
         }
       },
-      "idea": {
-        "badge": "Recipe idea",
-        "title": "Desserts in verrines",
-        "lead": "A simple, polished presentation for desserts plated or to go.",
-        "cta": "See the verrines",
-        "alt": "Pastry bench with MONIN strawberry purée, verrines and spoons."
+      "gms": {
+        "badge": "Retail",
+        "title": "Supermarkets and retail",
+        "lead": "Well-known brands, ready for your shelves: sauces and condiments, packaging and hygiene items.",
+        "cta": "See the products for retail",
+        "alt": "Supermarket shelf with Mayor sauces, Dijona mustard, food packaging, gloves, masks, calot caps and chef hats."
       },
       "inScene": "Products in the scene"
     },

@@ -1,0 +1,19 @@
+{
+  "categories": [],
+  "brands": [],
+  "products": [
+    {
+      "sourceId": "seed-location-test-1",
+      "slug": "seed-location-test-product",
+      "nameFr": "Produit de test",
+      "nameEn": "Test product",
+      "categoryId": "food",
+      "industries": [],
+      "featured": false,
+      "needsVerification": false,
+      "price": null,
+      "formats": [],
+      "images": []
+    }
+  ]
+}

@@ -69,6 +69,25 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
+    void oneKindSitsTogetherWithSizesRising() {
+        List<Item> condiments = List.of(
+                item(1, "Moutarde de Dijon DIJONA 850g"),
+                item(2, "Sauce barbecue MAYOR 350ml"),
+                item(3, "Moutarde de Dijon DIJONA 200g"),
+                item(4, "Sauce soja THAI PRIDE 295 ml"),
+                item(5, "Ketchup MAYOR 350 ml"));
+        List<String> arranged = CatalogueMerchandising.arrange(condiments, DAY).stream()
+                .map(id -> condiments.stream().filter(s -> s.id().equals(id)).findFirst().orElseThrow().name())
+                .toList();
+        assertThat(arranged).containsExactly(
+                "Ketchup MAYOR 350 ml",
+                "Moutarde de Dijon DIJONA 200g",
+                "Moutarde de Dijon DIJONA 850g",
+                "Sauce soja THAI PRIDE 295 ml",
+                "Sauce barbecue MAYOR 350ml");
+    }
+
+    @Test
     void orderableProductsComeBeforeTheOthers() {
         List<UUID> arranged = CatalogueMerchandising.arrange(catalogue, DAY);
         long orderable = catalogue.stream().filter(Item::orderable).count();

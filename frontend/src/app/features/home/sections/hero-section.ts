@@ -163,7 +163,8 @@ export class HeroSection implements OnDestroy {
 
   /** The product page, or its division when the catalogue no longer lists the product. */
   slideLink(slide: HeroSlide, index: number): string[] {
-    if (!slide.categoryId || !slide.productSlug) return this.to('products');
+    if (!slide.categoryId) return this.to('products');
+    if (!slide.productSlug) return this.to(`products/${slide.categoryId}`);
     const missing = this.products()[index] === null;
     return this.to(
       missing

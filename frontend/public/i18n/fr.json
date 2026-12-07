@@ -65,53 +65,29 @@
           "cta": "Parcourir le catalogue",
           "alt": "Produits du catalogue réunis sur un comptoir : sirops et purées MONIN, sauces Mayor et Thai Pride, moutarde Dijona, emballages kraft, gobelets et un masque d'hygiène."
         },
-        "dijona": {
-          "product": "Moutarde forte de Dijon Dijona · 200 g",
-          "title": "Le goût qui relève vos créations",
-          "cta": "Découvrir la moutarde",
-          "alt": "Pot de moutarde forte de Dijon Dijona 200 g à côté d’un sandwich au rôti de bœuf."
+        "food": {
+          "product": "Agro-alimentaire",
+          "title": "Sauces, condiments et conserves",
+          "cta": "Voir l’agro-alimentaire",
+          "alt": "Mayonnaise, ketchup et sauce barbecue Mayor, moutarde Dijona et sauces Thai Pride"
         },
-        "mayor": {
-          "product": "Mayonnaise Mayor · 350 ml",
-          "title": "L’essentiel des pauses gourmandes",
-          "cta": "Découvrir la mayonnaise",
-          "alt": "Flacon de mayonnaise Mayor 350 ml à côté d’un burger et de frites."
+        "packaging": {
+          "product": "Emballage",
+          "title": "Emballages et vaisselle jetable",
+          "cta": "Voir les emballages",
+          "alt": "Bols, barquettes, gobelets et piques de la gamme emballage"
         },
-        "moninFraise": {
-          "product": "Sirop de fraise MONIN · 1 L",
-          "title": "De la couleur dans chaque boisson",
-          "cta": "Découvrir MONIN",
-          "alt": "Bouteille de sirop de fraise MONIN 1 L à côté d’une boisson glacée à la fraise."
+        "monin": {
+          "product": "MONIN",
+          "title": "Sirops, purées et sauces MONIN",
+          "cta": "Voir MONIN",
+          "alt": "Sirops, purées de fruits et sauces MONIN"
         },
-        "moninPassion": {
-          "product": "Sirop fruit de la passion MONIN · 1 L",
-          "title": "Une touche tropicale à votre carte",
-          "cta": "Voir le sirop",
-          "alt": "Bouteille de sirop fruit de la passion MONIN 1 L à côté d’une boisson glacée."
-        },
-        "bolKraft": {
-          "product": "Bol à salade kraft 500 ml, couvercle PET · lot de 50",
-          "title": "Une belle présentation, même à emporter",
-          "cta": "Voir les bols",
-          "alt": "Bol à salade en kraft brun avec couvercle transparent en PET, à côté d’une salade composée."
-        },
-        "gobeletsPet": {
-          "product": "Gobelet PET 350 ml et couvercle · lot de 50",
-          "title": "Vos boissons, prêtes à servir",
-          "cta": "Voir les gobelets",
-          "alt": "Piles de gobelets transparents en PET avec couvercles, et un smoothie aux fruits rouges."
-        },
-        "gantsNitrile": {
-          "product": "Gants en nitrile · lot de 100",
-          "title": "Équipez vos équipes au quotidien",
-          "cta": "Voir les gants",
-          "alt": "Main portant un gant en nitrile bleu dans une cuisine professionnelle."
-        },
-        "coiffes": {
-          "product": "Coiffes bouffant en non-tissé · lot de 100",
-          "title": "Les essentiels de la préparation",
-          "cta": "Voir les coiffes",
-          "alt": "Coiffes jetables en non-tissé blanc sur un plan de travail en inox."
+        "hygiene": {
+          "product": "Hygiène",
+          "title": "Hygiène et protection en cuisine",
+          "cta": "Voir l’hygiène",
+          "alt": "Calot, toques, charlotte, surchaussures, gants, blouse, tablier et masques de la gamme hygiène"
         }
       }
     },
@@ -269,12 +245,12 @@
           "alt": "Plan de travail en inox avec gants en nitrile, coiffes et barquettes."
         }
       },
-      "idea": {
-        "badge": "Idée recette",
-        "title": "Le dessert en verrine",
-        "lead": "Un dressage simple et soigné pour vos desserts à l’assiette ou à emporter.",
-        "cta": "Voir les verrines",
-        "alt": "Plan de pâtisserie avec purée de fraise MONIN, verrines et cuillères."
+      "gms": {
+        "badge": "Grande distribution",
+        "title": "GMS : grandes et moyennes surfaces",
+        "lead": "Des marques reconnues, prêtes pour vos rayons : sauces et condiments, emballages et articles d’hygiène.",
+        "cta": "Voir les produits pour la distribution",
+        "alt": "Rayon de supermarché avec les sauces Mayor, la moutarde Dijona, des emballages alimentaires, des gants, des masques, des calots et des toques."
       },
       "inScene": "Produits de la scène"
     },

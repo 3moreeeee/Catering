@@ -323,3 +323,39 @@
     min-block-size: 5.5rem;
   }
 }
+
+// A division's whole photograph: nothing is written over it. Its title stays
+// for screen readers, and its button covers the whole picture, so a click
+// anywhere on the banner opens the division.
+.slide__banner {
+  object-position: center center !important;
+}
+
+.slide:has(.slide__banner) {
+  position: relative;
+}
+
+.slide:has(.slide__banner) .slide__media {
+  @include bp-down(lg) {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+.slide__copy--banner {
+  position: absolute !important;
+  inset: 0;
+  inline-size: auto !important;
+  padding: 0 !important;
+
+  .slide__tag,
+  .slide__title {
+    @include visually-hidden;
+  }
+
+  .slide__cta {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    border-radius: 0;
+  }
+}

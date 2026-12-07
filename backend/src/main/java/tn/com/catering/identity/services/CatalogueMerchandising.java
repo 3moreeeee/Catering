@@ -19,8 +19,9 @@ import java.util.stream.Collectors;
  *   <li>Divisions follow the storefront's own order: agro-alimentaire, emballage,
  *       MONIN, hygiène.
  *   <li>Within a division, each family stays together; within a family, products
- *       of one size sit side by side (every 70 cl syrup, then every 1 L), and
- *       one product line keeps its sizes together.
+ *       of one kind sit together (every sauce, then every mustard), and within a
+ *       kind the sizes rise (every 70 cl syrup, then every 1 L); one product
+ *       line keeps its sizes together.
  *   <li>Promoted products lead their family.
  * </ul>
  *
@@ -50,6 +51,7 @@ final class CatalogueMerchandising {
             .thenComparingInt(item -> divisionRank(item.division()))
             .thenComparing(item -> String.valueOf(item.family()))
             .thenComparing(item -> !item.promoted())
+            .thenComparing(item -> kind(item.name()))
             .thenComparingDouble(item -> size(item.name()))
             .thenComparing(item -> stem(item.name()))
             .thenComparing(item -> plain(item.name()))
@@ -73,6 +75,14 @@ final class CatalogueMerchandising {
             case "cl" -> value * 10;
             default -> value;
         };
+    }
+
+    /** The first word of a name, which says what the product is: "sauce", "sirop", "moutarde". */
+    static String kind(String name) {
+        return Arrays.stream(plain(name).split("[^a-z]+"))
+                .filter(word -> word.length() > 2)
+                .findFirst()
+                .orElse("");
     }
 
     /**

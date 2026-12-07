@@ -47,6 +47,21 @@ interface Scene {
 
 const SCENES: readonly Scene[] = [
   {
+    key: 'gms',
+    copy: 'home.sectors.gms',
+    params: { industry: 'retail' },
+    image: 'gms',
+    hotspots: [
+      // The ketchup opens first: its card sits mid-height, inside the band.
+      { slug: 'ketchup-mayor-350-ml', x: 16, y: 46 },
+      { slug: 'mayonnaise-mayor-riche-cremeuse-350-ml', x: 16, y: 27 },
+      { slug: 'sauce-barbecue-mayor-350ml', x: 16, y: 65 },
+      { slug: 'moutarde-de-dijon-dijona-370g', x: 9, y: 85 },
+      { slug: 'gants-en-nitrile-bleus-boite-de-100', x: 66, y: 26 },
+      { slug: 'calot-raye-bleu', x: 68, y: 47 },
+    ],
+  },
+  {
     key: 'restaurants',
     copy: 'home.sectors.cards.restaurants',
     params: { industry: 'restaurants' },
@@ -83,22 +98,6 @@ const SCENES: readonly Scene[] = [
       { slug: 'barquette-a-sushi-224x142x30mm', x: 88, y: 69 },
       { slug: 'barquette-micro-ondable-3-compartiments', x: 10, y: 73 },
       { slug: 'calot-raye-bleu', x: 35.5, y: 75 },
-    ],
-  },
-  {
-    key: 'idea',
-    copy: 'home.sectors.idea',
-    params: { q: 'verrine' },
-    image: 'dessert',
-    hotspots: [
-      // The verrine opens first: its card sits inside the band, where the
-      // purée's, high on the bottle, would rise over the title.
-      { slug: 'verrine-cube-100-ml', x: 65, y: 74 },
-      { slug: 'puree-de-fraise-monin-1-32-kg', x: 55.5, y: 42 },
-      { slug: 'cuillere-chinoise-transparente-ds02', x: 84, y: 87 },
-      { slug: 'sauce-caramel-monin-1-89-l', x: 10, y: 45 },
-      { slug: 'sauce-chocolat-noir-monin-1-89-l', x: 22.5, y: 45 },
-      { slug: 'coupe-avec-base-70-ml-les-100-pieces', x: 36, y: 72 },
     ],
   },
 ];

@@ -29,34 +29,53 @@
           >
             <div class="slide__media">
               @if (mounted().has(i)) {
-                <picture>
-                  <source
-                    media="(max-width: 1023.98px), (max-aspect-ratio: 1/1)"
-                    [attr.srcset]="'/img/home/banners/' + slide.image + '-mobile.webp'"
-                    width="900"
-                    height="600"
-                  />
+                @if (slide.banner) {
                   <img
-                    [src]="'/img/home/banners/' + slide.image + '-2000.webp'"
+                    class="slide__banner"
+                    [src]="'/img/home/banners/family/' + slide.banner + '.webp'"
                     [attr.srcset]="
-                      '/img/home/banners/' +
-                      slide.image +
-                      '-1280.webp 1280w, /img/home/banners/' +
-                      slide.image +
-                      '-2000.webp 2000w'
+                      '/img/home/banners/family/' +
+                      slide.banner +
+                      '-1000.webp 1000w, /img/home/banners/family/' +
+                      slide.banner +
+                      '.webp 2000w'
                     "
                     sizes="min(100vw, 2000px)"
                     width="2000"
                     height="667"
                     [alt]="t(copy + '.alt')"
-                    [attr.fetchpriority]="i === 0 ? 'high' : null"
                     decoding="async"
                   />
-                </picture>
+                } @else {
+                  <picture>
+                    <source
+                      media="(max-width: 1023.98px), (max-aspect-ratio: 1/1)"
+                      [attr.srcset]="'/img/home/banners/' + slide.image + '-mobile.webp'"
+                      width="900"
+                      height="600"
+                    />
+                    <img
+                      [src]="'/img/home/banners/' + slide.image + '-2000.webp'"
+                      [attr.srcset]="
+                        '/img/home/banners/' +
+                        slide.image +
+                        '-1280.webp 1280w, /img/home/banners/' +
+                        slide.image +
+                        '-2000.webp 2000w'
+                      "
+                      sizes="min(100vw, 2000px)"
+                      width="2000"
+                      height="667"
+                      [alt]="t(copy + '.alt')"
+                      [attr.fetchpriority]="i === 0 ? 'high' : null"
+                      decoding="async"
+                    />
+                  </picture>
+                }
               }
             </div>
 
-            <div class="slide__copy">
+            <div class="slide__copy" [class.slide__copy--banner]="slide.banner">
               <p class="slide__tag">
                 <span class="slide__dot" aria-hidden="true"></span>
                 {{ t(copy + '.product') }}

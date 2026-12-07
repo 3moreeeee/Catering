@@ -45,8 +45,9 @@ interface FamilyChoice {
 /**
  * Groups of the same kind, brand and size: every syrup of the row is a 70 cl
  * MONIN bottle, every sauce a 295 ml THAI PRIDE bottle. Each group was checked
- * against the catalogue to hold at least four photographed products. The order
- * alternates divisions so the chips read as the range, not one supplier.
+ * against the catalogue to hold at least four photographed products. MONIN
+ * comes first, in the order the client asked: 70 cl syrups, fruit purées,
+ * 25 cl syrups; the other divisions follow.
  */
 const FAMILIES: readonly FamilyChoice[] = [
   {
@@ -56,6 +57,21 @@ const FAMILIES: readonly FamilyChoice[] = [
     q: '70cl',
     format: '70 cl',
     label: { fr: 'Sirops MONIN 70 cl', en: 'MONIN syrups 70 cl' },
+  },
+  {
+    id: 'purees',
+    category: 'monin',
+    subs: ['fruit-purees'],
+    format: 'Pack de 4',
+    label: { fr: 'Purées de fruits MONIN', en: 'MONIN fruit purées' },
+  },
+  {
+    id: 'monin-25',
+    category: 'monin',
+    subs: ['syrups'],
+    q: '25cl',
+    format: '25 cl',
+    label: { fr: 'Sirops MONIN 25 cl', en: 'MONIN syrups 25 cl' },
   },
   {
     id: 'thai-295',
@@ -73,27 +89,12 @@ const FAMILIES: readonly FamilyChoice[] = [
     label: { fr: 'Piques décoratives', en: 'Decorative picks' },
   },
   {
-    id: 'purees',
-    category: 'monin',
-    subs: ['fruit-purees'],
-    format: 'Pack de 4',
-    label: { fr: 'Purées de fruits MONIN', en: 'MONIN fruit purées' },
-  },
-  {
     id: 'polycarbonate',
     category: 'packaging',
     subs: ['glassware'],
     q: 'polycarbonate',
     format: 'Pack de 50',
     label: { fr: 'Verres en polycarbonate', en: 'Polycarbonate glasses' },
-  },
-  {
-    id: 'monin-25',
-    category: 'monin',
-    subs: ['syrups'],
-    q: '25cl',
-    format: '25 cl',
-    label: { fr: 'Sirops MONIN 25 cl', en: 'MONIN syrups 25 cl' },
   },
 ];
 
