@@ -18,7 +18,7 @@ import { Product } from '../../models/catalog.model';
 import { BRANDS } from '../../../data/brands.data';
 import { CATEGORIES } from '../../../data/categories.data';
 import { imageKitMediaUrl } from '../../../core/config/imagekit.generated';
-import { trimmedImageUrl, uniformImageFit } from '../../utils/product-image-fit';
+import { isTrimmable, trimmedImageUrl, uniformImageFit } from '../../utils/product-image-fit';
 import { ProductFormatService } from '../../utils/product-format.service';
 import { PackText, packTermsOf } from '../../utils/pack-text.service';
 import { SHOW_PRICES } from '../../../core/config/catalogue-display';
@@ -258,12 +258,18 @@ export class ProductCard {
   /**
    * To scale: a product whose name gives its size stands, cut to its own
    * outline, at its height beside the biggest size of its shelf (a 25 cl syrup
-   * at 63 % of a 1 L), on the same baseline as its neighbours. Null keeps the
-   * usual framing.
+   * at 63 % of a 1 L), on the same baseline as its neighbours. A photograph
+   * with no size to compare (a glass, a pick, a tray) and no measured fit is
+   * cut the same way and stands at full height, so it fills its frame instead
+   * of floating small in a wide white margin. Null keeps the usual framing.
    */
-  readonly sizeScale = computed(() =>
-    this.imageFailed() || !this.product().images[0] ? null : (this.product().sizeScale ?? null),
-  );
+  readonly sizeScale = computed(() => {
+    const image = this.product().images[0];
+    if (this.imageFailed() || !image) return null;
+    const scale = this.product().sizeScale;
+    if (scale) return scale;
+    return !this.imageFit().measured && isTrimmable(image.src) ? 1 : null;
+  });
 
   readonly imageSrc = computed(() => {
     if (this.imageFailed()) return ProductCard.FALLBACK_IMAGE.src;

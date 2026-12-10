@@ -46,14 +46,14 @@ export function uniformImageFit(image: ProductImage | undefined): ProductImageFi
  * Anything not on ImageKit, or a drawing, is returned unchanged.
  */
 export function trimmedImageUrl(src: string): string {
-  if (
-    !src.startsWith('https://ik.imagekit.io/') ||
-    /\.svg(\?|$)/i.test(src) ||
-    src.includes('tr=')
-  ) {
-    return src;
-  }
-  return `${src}${src.includes('?') ? '&' : '?'}tr=t-true`;
+  return isTrimmable(src) ? `${src}${src.includes('?') ? '&' : '?'}tr=t-true` : src;
+}
+
+/** Whether ImageKit can cut this photograph to the product (see trimmedImageUrl). */
+export function isTrimmable(src: string): boolean {
+  return (
+    src.startsWith('https://ik.imagekit.io/') && !/\.svg(\?|$)/i.test(src) && !src.includes('tr=')
+  );
 }
 
 function round(value: number): number {

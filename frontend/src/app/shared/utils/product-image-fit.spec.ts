@@ -1,5 +1,5 @@
 import { ProductImage } from '../models/catalog.model';
-import { trimmedImageUrl, uniformImageFit } from './product-image-fit';
+import { isTrimmable, trimmedImageUrl, uniformImageFit } from './product-image-fit';
 
 function image(occupancy: number, width: number, bottom: number, side = 800): ProductImage {
   return {
@@ -68,5 +68,14 @@ describe('trimmedImageUrl', () => {
     expect(trimmedImageUrl('https://ik.imagekit.io/x/p.png?tr=w-400')).toBe(
       'https://ik.imagekit.io/x/p.png?tr=w-400',
     );
+  });
+});
+
+describe('isTrimmable', () => {
+  it('accepts ImageKit photographs only', () => {
+    expect(isTrimmable('https://ik.imagekit.io/x/p.png')).toBe(true);
+    expect(isTrimmable('https://ik.imagekit.io/x/p.svg')).toBe(false);
+    expect(isTrimmable('https://ik.imagekit.io/x/p.png?tr=w-400')).toBe(false);
+    expect(isTrimmable('/img/p.webp')).toBe(false);
   });
 });
