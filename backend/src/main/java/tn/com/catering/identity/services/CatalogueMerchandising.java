@@ -4,9 +4,11 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -93,6 +95,20 @@ final class CatalogueMerchandising {
     /** A name without a size or a length: after every size. */
     private static final double NONE = -1;
 
+    /** Families whose sizes are compared together: every canned good stands on one shelf. */
+    private static final Map<String, String> SCALE_SHELVES = Map.of(
+            "sweet-corn", "canned",
+            "red-beans", "canned",
+            "white-beans", "canned",
+            "green-peas", "canned",
+            "sliced-mushrooms", "canned");
+
+    /** Families whose names give the size of something else (the bottle a pump fits). */
+    private static final Set<String> NO_SCALE = Set.of("bar-tools");
+
+    /** The smallest product stays recognisable on its card. */
+    private static final double MIN_SCALE = 0.4;
+
     private static final Comparator<Item> ORDER = Comparator
             .comparing((Item item) -> !item.orderable())
             .thenComparingInt(item -> divisionRank(item.division()))
@@ -110,6 +126,37 @@ final class CatalogueMerchandising {
     /** The day is no longer used: the tidy order does not change from one day to the next. */
     static List<UUID> arrange(List<Item> items, LocalDate day) {
         return items.stream().sorted(ORDER).map(Item::id).toList();
+    }
+
+    /**
+     * How tall each product's photograph stands next to the biggest size of its
+     * shelf (same division and family, every canned good together): 1 for the
+     * biggest, the cube root of the size ratio for the others, since a container
+     * grows in three dimensions (1 L, 70 cl, 25 cl: 1, 0.89, 0.63). A product
+     * whose name gives no size has no scale and keeps the usual framing.
+     */
+    static Map<UUID, Double> sizeScales(List<Item> items) {
+        Map<String, Double> biggest = new HashMap<>();
+        for (Item item : items) {
+            String shelf = scaleShelf(item);
+            double size = sizeOrNone(item.name());
+            if (shelf != null && size > 0) biggest.merge(shelf, size, Math::max);
+        }
+        Map<UUID, Double> scales = new HashMap<>();
+        for (Item item : items) {
+            String shelf = scaleShelf(item);
+            double size = sizeOrNone(item.name());
+            if (shelf == null || size <= 0) continue;
+            double scale = Math.max(MIN_SCALE, Math.cbrt(size / biggest.get(shelf)));
+            scales.put(item.id(), Math.round(scale * 1000) / 1000.0);
+        }
+        return scales;
+    }
+
+    private static String scaleShelf(Item item) {
+        String family = shelf(item);
+        if (family != null && NO_SCALE.contains(family)) return null;
+        return item.division() + "/" + SCALE_SHELVES.getOrDefault(family, String.valueOf(family));
     }
 
     private static int divisionRank(String division) {

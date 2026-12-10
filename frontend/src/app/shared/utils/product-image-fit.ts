@@ -40,6 +40,22 @@ export function uniformImageFit(image: ProductImage | undefined): ProductImageFi
   return { scale: round(scale), shift: round((0.5 - centre) * scale * 100), measured: true };
 }
 
+/**
+ * The photograph cut to the product itself (ImageKit trims the empty margin
+ * around it), so its size on a card is the product's size and nothing else.
+ * Anything not on ImageKit, or a drawing, is returned unchanged.
+ */
+export function trimmedImageUrl(src: string): string {
+  if (
+    !src.startsWith('https://ik.imagekit.io/') ||
+    /\.svg(\?|$)/i.test(src) ||
+    src.includes('tr=')
+  ) {
+    return src;
+  }
+  return `${src}${src.includes('?') ? '&' : '?'}tr=t-true`;
+}
+
 function round(value: number): number {
   return Math.round(value * 1000) / 1000;
 }

@@ -1,5 +1,5 @@
 import { ProductImage } from '../models/catalog.model';
-import { uniformImageFit } from './product-image-fit';
+import { trimmedImageUrl, uniformImageFit } from './product-image-fit';
 
 function image(occupancy: number, width: number, bottom: number, side = 800): ProductImage {
   return {
@@ -47,5 +47,26 @@ describe('uniformImageFit', () => {
     expect(unmeasured).toEqual({ scale: 1, shift: 0, measured: false });
     expect(nonSquare).toEqual({ scale: 1, shift: 0, measured: false });
     expect(uniformImageFit(undefined).measured).toBe(false);
+  });
+});
+
+describe('trimmedImageUrl', () => {
+  it('asks ImageKit to cut a photograph to the product', () => {
+    expect(trimmedImageUrl('https://ik.imagekit.io/x/p.png')).toBe(
+      'https://ik.imagekit.io/x/p.png?tr=t-true',
+    );
+    expect(trimmedImageUrl('https://ik.imagekit.io/x/p.png?v=2')).toBe(
+      'https://ik.imagekit.io/x/p.png?v=2&tr=t-true',
+    );
+  });
+
+  it('leaves drawings, other hosts and transformed URLs alone', () => {
+    expect(trimmedImageUrl('https://ik.imagekit.io/x/placeholder.svg')).toBe(
+      'https://ik.imagekit.io/x/placeholder.svg',
+    );
+    expect(trimmedImageUrl('/img/p.webp')).toBe('/img/p.webp');
+    expect(trimmedImageUrl('https://ik.imagekit.io/x/p.png?tr=w-400')).toBe(
+      'https://ik.imagekit.io/x/p.png?tr=w-400',
+    );
   });
 });

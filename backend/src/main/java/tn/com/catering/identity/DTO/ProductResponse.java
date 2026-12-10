@@ -55,4 +55,9 @@ public record ProductResponse(
         /** unitPrice × packQuantity, computed on the server; null unless PACK_ONLY. Equal to {@code price}. */
         BigDecimal packPrice,
         /** The colours of a supplier line shown once in the catalogue; empty for every other product. */
-        List<ColorVariantResponse> colorVariants) {}
+        List<ColorVariantResponse> colorVariants,
+        /**
+         * Height of the product's photograph next to the biggest size of its shelf
+         * (1 = biggest, 0.63 = a 25 cl syrup beside a 1 L); null when its name gives no size.
+         */
+        Double sizeScale) {}

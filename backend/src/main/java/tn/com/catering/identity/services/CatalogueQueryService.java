@@ -80,6 +80,8 @@ public class CatalogueQueryService {
     private final ProductMapper mapper;
     private volatile Visibility cachedVisibility;
     private volatile long cachedVisibilityAt;
+    private volatile Map<UUID, Double> cachedScales;
+    private volatile long cachedScalesAt;
 
     public CatalogueQueryService(EntityManager entityManager, ProductRepository products, ProductMapper mapper) {
         this.entityManager = entityManager;
@@ -196,7 +198,8 @@ public class CatalogueQueryService {
             // Another colour of a grouped line: its page is the line's page.
             product = products.findBySourceId(canonicalId).orElse(product);
         }
-        return mapper.toResponse(product, visibility.groups().get(product.getSourceId()));
+        return mapper.toResponse(product, visibility.groups().get(product.getSourceId()),
+                sizeScales().get(product.getId()));
     }
 
     /**
@@ -437,11 +440,40 @@ public class CatalogueQueryService {
         if (ids.isEmpty()) return List.of();
         Map<UUID, Product> byId = new HashMap<>();
         for (Product product : products.findAllById(ids)) byId.put(product.getId(), product);
+        Map<UUID, Double> scales = sizeScales();
         return ids.stream()
                 .map(byId::get)
                 .filter(java.util.Objects::nonNull)
-                .map(product -> mapper.toResponse(product, visibility.groups().get(product.getSourceId())))
+                .map(product -> mapper.toResponse(product, visibility.groups().get(product.getSourceId()),
+                        scales.get(product.getId())))
                 .toList();
+    }
+
+    /**
+     * Each product's photograph height beside the biggest size of its shelf. It
+     * needs every active product's name, so it is reused like the visibility.
+     */
+    private Map<UUID, Double> sizeScales() {
+        Map<UUID, Double> cached = cachedScales;
+        if (cached != null && System.nanoTime() - cachedScalesAt < VISIBILITY_TTL_NANOS) return cached;
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Tuple> rows = cb.createTupleQuery();
+        Root<Product> product = rows.from(Product.class);
+        rows.multiselect(
+                        product.get("id").alias("id"),
+                        product.get("categoryId").alias("division"),
+                        product.get("subcategoryId").alias("family"),
+                        product.get("nameFr").alias("name"))
+                .where(cb.isTrue(product.get("active")));
+        List<CatalogueMerchandising.Item> items = entityManager.createQuery(rows).getResultList().stream()
+                .map(row -> new CatalogueMerchandising.Item(row.get("id", UUID.class),
+                        row.get("division", String.class), row.get("family", String.class),
+                        row.get("name", String.class), true))
+                .toList();
+        Map<UUID, Double> fresh = CatalogueMerchandising.sizeScales(items);
+        cachedScales = fresh;
+        cachedScalesAt = System.nanoTime();
+        return fresh;
     }
 
     /**

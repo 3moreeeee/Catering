@@ -75,6 +75,20 @@
   padding: 0;
 }
 
+// To scale: the photograph is cut to the product's outline, so its box is the
+// product. The biggest size of a shelf fills 76% of the frame, as a measured
+// photograph does; smaller sizes shrink from there, and every product stands
+// on the same baseline, like bottles on a shelf. (Three classes so the list
+// view's padding does not shrink it again.)
+.card .card__media.card__media--scaled img {
+  inset: auto auto 12% 50%;
+  inline-size: calc(76% * var(--size-scale, 1));
+  block-size: calc(76% * var(--size-scale, 1));
+  padding: 0;
+  object-position: bottom center;
+  transform: translateX(-50%);
+}
+
 .card__body {
   flex: 1;
   // A column rather than a grid so the price can take the leftover space above

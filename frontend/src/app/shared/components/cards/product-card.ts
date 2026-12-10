@@ -18,7 +18,7 @@ import { Product } from '../../models/catalog.model';
 import { BRANDS } from '../../../data/brands.data';
 import { CATEGORIES } from '../../../data/categories.data';
 import { imageKitMediaUrl } from '../../../core/config/imagekit.generated';
-import { uniformImageFit } from '../../utils/product-image-fit';
+import { trimmedImageUrl, uniformImageFit } from '../../utils/product-image-fit';
 import { ProductFormatService } from '../../utils/product-format.service';
 import { PackText, packTermsOf } from '../../utils/pack-text.service';
 import { SHOW_PRICES } from '../../../core/config/catalogue-display';
@@ -61,9 +61,11 @@ import { SHOW_PRICES } from '../../../core/config/catalogue-display';
 
         <div
           class="card__media"
-          [class.card__media--measured]="imageFit().measured"
+          [class.card__media--measured]="!sizeScale() && imageFit().measured"
+          [class.card__media--scaled]="sizeScale()"
           [style.--fit-scale]="imageFit().scale"
           [style.--fit-shift]="imageFit().shift + '%'"
+          [style.--size-scale]="sizeScale()"
         >
           <img
             [src]="imageSrc()"
@@ -253,9 +255,21 @@ export class ProductCard {
    */
   private readonly imageFailed = signal(false);
 
-  readonly imageSrc = computed(() =>
-    this.imageFailed() ? ProductCard.FALLBACK_IMAGE.src : this.image().src,
+  /**
+   * To scale: a product whose name gives its size stands, cut to its own
+   * outline, at its height beside the biggest size of its shelf (a 25 cl syrup
+   * at 63 % of a 1 L), on the same baseline as its neighbours. Null keeps the
+   * usual framing.
+   */
+  readonly sizeScale = computed(() =>
+    this.imageFailed() || !this.product().images[0] ? null : (this.product().sizeScale ?? null),
   );
+
+  readonly imageSrc = computed(() => {
+    if (this.imageFailed()) return ProductCard.FALLBACK_IMAGE.src;
+    const src = this.image().src;
+    return this.sizeScale() ? trimmedImageUrl(src) : src;
+  });
 
   onImageError(): void {
     this.imageFailed.set(true);

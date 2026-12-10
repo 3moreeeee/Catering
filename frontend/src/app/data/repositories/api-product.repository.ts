@@ -81,6 +81,7 @@ interface ApiProduct {
     readonly label: { readonly fr: string; readonly en: string | null };
     readonly swatch: string;
   }[];
+  readonly sizeScale?: number | null;
   readonly featured: boolean;
   readonly price: number | null;
   readonly currency: string | null;
@@ -315,6 +316,7 @@ function toProduct(value: ApiProduct): Product {
           })),
         }
       : {}),
+    ...(value.sizeScale != null ? { sizeScale: value.sizeScale } : {}),
     images: value.images.map((image) => ({
       // A catalogue path ("/img/products/…") is served from ImageKit; an
       // absolute URL is left exactly as stored.

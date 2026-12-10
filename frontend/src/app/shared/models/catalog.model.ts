@@ -103,6 +103,11 @@ export interface Product {
   readonly formats: readonly ProductFormat[];
   readonly colorVariants?: readonly ProductColorVariant[];
   readonly images: readonly ProductImage[];
+  /**
+   * Height of the photograph beside the biggest size of its shelf, from the API
+   * (1 = a 1 L syrup, 0.63 = a 25 cl one); absent when the name gives no size.
+   */
+  readonly sizeScale?: number;
   readonly featured: boolean;
   /** Configured promotion returned by Neon, including upcoming offers. */
   readonly offer?: ProductOffer;

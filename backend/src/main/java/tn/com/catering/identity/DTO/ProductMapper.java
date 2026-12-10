@@ -32,6 +32,11 @@ public class ProductMapper {
      *              null; the line's single designation then replaces the SKU's name.
      */
     public ProductResponse toResponse(Product product, ColorGroupView group) {
+        return toResponse(product, group, null);
+    }
+
+    /** @param sizeScale the photograph's height beside its shelf's biggest size, or null. */
+    public ProductResponse toResponse(Product product, ColorGroupView group, Double sizeScale) {
         LocalizedText name = group == null
                 ? LocalizedText.of(product.getNameFr(), product.getNameEn())
                 : group.name();
@@ -73,7 +78,8 @@ public class ProductMapper {
                 product.getPackQuantity(),
                 product.getUnitLabel(),
                 product.isPackOnly() ? product.packPrice() : null,
-                group == null ? List.of() : group.variants());
+                group == null ? List.of() : group.variants(),
+                sizeScale);
     }
 
     /** A colour line's presentation: its supplier designation and its colours. */

@@ -159,6 +159,27 @@ class CatalogueMerchandisingTest {
     }
 
     @Test
+    void photographsStandToScaleBesideTheBiggestOfTheirShelf() {
+        Item litre = item(1, "Sirop de chocolat MONIN 1L");
+        Item seventy = item(2, "Sirop de caramel MONIN 70cl");
+        Item quarter = item(3, "Sirop de caramel MONIN 25cl");
+        Item corn = food(4, "sweet-corn", "Maïs doux EMPORIUM 850 g");
+        Item beans = food(5, "red-beans", "Haricots rouges EMPORIUM 184g");
+        Item peas = food(6, "green-peas", "Petits pois EMPORIUM");
+        Item pump = new Item(new UUID(9, 9), "monin", "bar-tools", "Pompe à sirop MONIN pour bouteille de 70cl", true);
+        Map<UUID, Double> scales = CatalogueMerchandising.sizeScales(
+                List.of(litre, seventy, quarter, corn, beans, peas, pump));
+        assertThat(scales.get(litre.id())).isEqualTo(1.0);
+        assertThat(scales.get(seventy.id())).isEqualTo(0.888);
+        assertThat(scales.get(quarter.id())).isEqualTo(0.63);
+        // Every canned good stands on one shelf: the 184 g can beside the 850 g one.
+        assertThat(scales.get(corn.id())).isEqualTo(1.0);
+        assertThat(scales.get(beans.id())).isEqualTo(0.6);
+        // No size in the name, or a size that is not the product's own: no scale.
+        assertThat(scales).doesNotContainKeys(peas.id(), pump.id());
+    }
+
+    @Test
     void orderableProductsComeBeforeTheOthers() {
         List<UUID> arranged = CatalogueMerchandising.arrange(catalogue, DAY);
         long orderable = catalogue.stream().filter(Item::orderable).count();
