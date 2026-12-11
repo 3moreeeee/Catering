@@ -46,6 +46,7 @@ public class QuoteAgentService {
     private final QuoteAgentEnvironment env;
     private final QuoteDocumentRepository documents;
     private final QuotePdfRenderer renderer;
+    private final QuoteActionTokens links;
     private final org.springframework.context.ApplicationEventPublisher events;
     private final TransactionTemplate tx;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(runnable -> {
@@ -57,7 +58,8 @@ public class QuoteAgentService {
     public QuoteAgentService(QuoteRepository quotes, QuoteAgentSettingsRepository settingsRepo,
                              PriceListRowRepository priceRows, QuoteLinePricer pricer, QuoteDraftComposer composer,
                              Mailer mailer, QuoteAgentEnvironment env, QuoteDocumentRepository documents,
-                             QuotePdfRenderer renderer, org.springframework.context.ApplicationEventPublisher events,
+                             QuotePdfRenderer renderer, QuoteActionTokens links,
+                             org.springframework.context.ApplicationEventPublisher events,
                              PlatformTransactionManager transactions) {
         this.quotes = quotes;
         this.settingsRepo = settingsRepo;
@@ -68,6 +70,7 @@ public class QuoteAgentService {
         this.env = env;
         this.documents = documents;
         this.renderer = renderer;
+        this.links = links;
         this.events = events;
         this.tx = new TransactionTemplate(transactions);
         // Each step commits on its own. After the submitting transaction has
@@ -322,36 +325,93 @@ public class QuoteAgentService {
 
     // ---------------------------------------------------------------- helpers
 
+    /**
+     * The team's e-mail: the demande, its priced lines and totals, the e-mail
+     * ready for the client, the devis PDF attached, and the buttons that send
+     * it from the site or open it in the back office.
+     */
     private void notifyTeam(UUID quoteId, QuoteAgentSettings settings) {
         List<String> team = splitEmails(settings.getNotifyEmails());
         if (team.isEmpty()) return;
-        // Read inside a transaction: the message counts the lines.
-        String[] mail = tx.execute(status -> notification(requireQuote(quoteId)));
+        record Prepared(QuoteTeamMail.Content content, List<Mailer.Attachment> files) {}
+        // Read inside a transaction: the message lists the lines.
+        Prepared prepared = tx.execute(status -> {
+            Quote quote = requireQuote(quoteId);
+            QuoteDocument document = documents.findById(quoteId).orElse(null);
+            QuoteTeamMail.Content content = QuoteTeamMail.compose(quote, devisResponse(quote, document),
+                    actionUrl(quoteId), adminUrl(quoteId));
+            List<Mailer.Attachment> files = document == null ? List.of()
+                    : List.of(new Mailer.Attachment(document.getFileName(), "application/pdf", document.getPdf()));
+            return new Prepared(content, files);
+        });
         try {
-            deliver(team, settings, mail[0], mail[1]);
+            mailer.send(new Mailer.OutgoingMail(team, settings.getSenderName(), settings.getReplyTo(),
+                    prepared.content().subject(), prepared.content().text(), prepared.content().html(), prepared.files()));
         } catch (Mailer.MailException error) {
-            log.warn("Team notification for {} failed: {}", mail[0], error.getMessage());
+            log.warn("Team notification for {} failed: {}", prepared.content().subject(), error.getMessage());
         }
     }
 
-    private String[] notification(Quote quote) {
-        String who = quote.getCompanyName() != null ? quote.getCompanyName() + " (" + quote.getContactName() + ")"
-                : String.valueOf(quote.getContactName());
-        String state = quote.getDraftStatus() == QuoteDraftStatus.READY
-                ? "L'agent a préparé une réponse : relisez-la, corrigez-la si besoin, puis envoyez-la."
-                : "L'agent n'a pas pu préparer de réponse (" + quote.getDraftError() + ").";
-        String text = "Nouvelle demande de devis " + quote.getReference() + "\n\n"
-                + "Client : " + who + "\n"
-                + "E-mail : " + quote.getContactEmail() + "\n"
-                + "Téléphone : " + (quote.getContactPhone() == null ? "—" : quote.getContactPhone()) + "\n"
-                + "Articles : " + quote.getLines().size()
-                + (quote.isHasUnpricedLines() ? " (certains sans prix)" : "") + "\n"
-                + "Total HT : " + QuoteDraftComposer.money(quote.getTotalAmount() == null ? BigDecimal.ZERO : quote.getTotalAmount()) + "\n\n"
-                + state + "\n\n"
-                + env.publicUrl() + "/fr/admin/quotes?open=" + quote.getId();
-        String subject = "Nouvelle demande de devis " + quote.getReference()
-                + (quote.getDraftStatus() == QuoteDraftStatus.READY ? " — brouillon prêt" : "");
-        return new String[] {subject, text};
+    /** The page of the site that sends this devis, reached from the team's e-mail; null without a secret. */
+    private String actionUrl(UUID quoteId) {
+        return links.available() ? env.publicUrl() + "/fr/devis/" + links.issue(quoteId) : null;
+    }
+
+    private String adminUrl(UUID quoteId) {
+        return env.publicUrl() + "/fr/admin/quotes?open=" + quoteId;
+    }
+
+    // ------------------------------------------------- the e-mail's buttons
+
+    /** The demande a link of the team's e-mail opens; 404 for a wrong or expired link. */
+    public UUID quoteForLink(String token) {
+        return links.verify(token, Instant.now()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
+                "link_invalid", "Ce lien n'est pas valide ou a expiré. Ouvrez le devis dans l'administration."));
+    }
+
+    /** The demande as the link shows it. */
+    public QuoteAgentDtos.ActionView actionView(UUID quoteId) {
+        return tx.execute(status -> {
+            Quote quote = requireQuote(quoteId);
+            QuoteAgentDtos.DevisResponse devis = devisResponse(quote, documents.findById(quoteId).orElse(null));
+            String blocked = blockedReason(quote, devis);
+            return new QuoteAgentDtos.ActionView(quote.getId(), quote.getReference(), quote.getCreatedAt(),
+                    quote.getCompanyName(), quote.getContactName(), quote.getContactEmail(), quote.getContactPhone(),
+                    quote.getDeliveryCity(), quote.getMessage(), devis, quote.getDraftStatus(), quote.getDraftSubject(),
+                    quote.getDraftBody(), quote.getSentAt(), quote.getSentTo(), blocked == null, blocked,
+                    adminUrl(quoteId));
+        });
+    }
+
+    /** The click on "Envoyer au client": the devis leaves as it stands, once. */
+    public QuoteAgentDtos.ActionView sendFromLink(UUID quoteId) {
+        QuoteAgentDtos.ActionView view = actionView(quoteId);
+        if (!view.canSend()) {
+            throw new ApiException(HttpStatus.CONFLICT, "cannot_send", view.blockedReason());
+        }
+        send(quoteId, new QuoteAgentDtos.DraftRequest(view.subject(), view.body()));
+        return actionView(quoteId);
+    }
+
+    /** Why the devis cannot leave from the link, or null when it can. */
+    private String blockedReason(Quote quote, QuoteAgentDtos.DevisResponse devis) {
+        if (quote.getDraftStatus() == QuoteDraftStatus.SENT) {
+            return "Ce devis a déjà été envoyé" + (quote.getSentTo() == null ? "." : " à " + quote.getSentTo() + ".");
+        }
+        if (quote.getDraftStatus() != QuoteDraftStatus.READY || quote.getDraftSubject() == null
+                || quote.getDraftSubject().isBlank() || quote.getDraftBody() == null || quote.getDraftBody().isBlank()) {
+            return "La réponse n'est pas encore prête : ouvrez le devis dans l'administration.";
+        }
+        if (devis.hasUnpricedLines()) {
+            return "Certains prix sont à confirmer : complétez-les dans l'administration avant d'envoyer.";
+        }
+        if (devis.pdfFile() == null) {
+            return "Le PDF du devis n'a pas pu être créé : ouvrez le devis dans l'administration.";
+        }
+        if (!mailer.deliversForReal()) {
+            return "Aucun service d'envoi d'e-mails n'est configuré sur le serveur.";
+        }
+        return null;
     }
 
     private void deliver(List<String> to, QuoteAgentSettings settings, String subject, String text) {

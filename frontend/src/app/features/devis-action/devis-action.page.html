@@ -1,0 +1,158 @@
+<section class="devis-page" *transloco="let t">
+  <div class="devis-shell">
+    @switch (state()) {
+      @case ('loading') {
+        <p class="devis-muted" role="status">{{ t('devisAction.loading') }}</p>
+      }
+      @case ('invalid') {
+        <div class="devis-card devis-center">
+          <h1>{{ t('devisAction.invalidTitle') }}</h1>
+          <p>{{ t('devisAction.invalidLead') }}</p>
+        </div>
+      }
+      @default {
+        @if (view(); as v) {
+          <header class="devis-heading">
+            <p class="u-eyebrow">{{ t('devisAction.eyebrow') }}</p>
+            <h1>{{ t('devisAction.title') }} {{ v.reference }}</h1>
+          </header>
+
+          @if (state() === 'sent') {
+            <div class="devis-banner is-success" role="status">
+              <strong>{{ t('devisAction.sentTitle') }}</strong>
+              <span>{{ t('devisAction.sentLead', { email: v.sentTo }) }}</span>
+            </div>
+          } @else if (state() === 'error') {
+            <div class="devis-banner is-error" role="alert">{{ error() }}</div>
+          } @else if (!v.canSend && v.blockedReason) {
+            <div class="devis-banner is-warning" role="status">{{ v.blockedReason }}</div>
+          }
+
+          <div class="devis-grid">
+            <div class="devis-main">
+              <article class="devis-card">
+                <h2>{{ t('devisAction.client') }}</h2>
+                <dl class="devis-client">
+                  <dt>{{ t('devisAction.who') }}</dt>
+                  <dd>{{ client() }}</dd>
+                  <dt>{{ t('devisAction.email') }}</dt>
+                  <dd><a [href]="'mailto:' + v.contactEmail">{{ v.contactEmail }}</a></dd>
+                  @if (v.contactPhone) {
+                    <dt>{{ t('devisAction.phone') }}</dt>
+                    <dd><a [href]="'tel:' + v.contactPhone">{{ v.contactPhone }}</a></dd>
+                  }
+                  @if (v.deliveryCity) {
+                    <dt>{{ t('devisAction.city') }}</dt>
+                    <dd>{{ v.deliveryCity }}</dd>
+                  }
+                </dl>
+                @if (v.message) {
+                  <p class="devis-message">{{ v.message }}</p>
+                }
+              </article>
+
+              <article class="devis-card">
+                <h2>{{ t('devisAction.lines') }}</h2>
+                <div class="devis-table-wrap">
+                  <table class="devis-table">
+                    <thead>
+                      <tr>
+                        <th>{{ t('devisAction.product') }}</th>
+                        <th class="is-center">{{ t('devisAction.quantity') }}</th>
+                        <th class="is-right">{{ t('devisAction.unitPrice') }}</th>
+                        <th class="is-right">{{ t('devisAction.lineTotal') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (line of v.devis.lines; track $index) {
+                        <tr>
+                          <td>
+                            <strong>{{ line.name }}</strong>
+                            @if (line.formatValue) {
+                              <span class="devis-muted devis-format">{{ line.formatValue }}</span>
+                            }
+                          </td>
+                          <td class="is-center">{{ line.quantity }}</td>
+                          <td class="is-right">
+                            @if (line.unitPrice !== null) {
+                              {{ money(line.unitPrice) }}
+                            } @else {
+                              <span class="devis-todo">{{ t('devisAction.toConfirm') }}</span>
+                            }
+                          </td>
+                          <td class="is-right">
+                            @if (line.lineTotal !== null) {
+                              <strong>{{ money(line.lineTotal) }}</strong>
+                            } @else {
+                              <span class="devis-todo">{{ t('devisAction.toConfirm') }}</span>
+                            }
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <dl class="devis-totals">
+                  <dt>{{ t('devisAction.totalHt') }}</dt>
+                  <dd>{{ money(v.devis.totalHt) }}</dd>
+                  <dt>{{ t('devisAction.vat', { rate: rate(v.devis.vatRate) }) }}</dt>
+                  <dd>{{ money(v.devis.vat) }}</dd>
+                  <dt class="is-strong">{{ t('devisAction.totalTtc') }}</dt>
+                  <dd class="is-strong">{{ money(v.devis.totalTtc) }}</dd>
+                </dl>
+              </article>
+
+              @if (v.body) {
+                <article class="devis-card">
+                  <h2>{{ t('devisAction.emailForClient') }}</h2>
+                  <p class="devis-subject">
+                    <span class="devis-muted">{{ t('devisAction.subject') }}</span> {{ v.subject }}
+                  </p>
+                  <div class="devis-body">{{ v.body }}</div>
+                </article>
+              }
+            </div>
+
+            <aside class="devis-card devis-actions">
+              @if (v.devis.pdfFile) {
+                <a class="btn btn--secondary btn--block" [href]="pdfUrl" target="_blank" rel="noopener">
+                  {{ t('devisAction.openPdf') }}
+                </a>
+              }
+
+              @switch (state()) {
+                @case ('ready') {
+                  @if (v.canSend) {
+                    <button type="button" class="btn btn--primary btn--lg btn--block" (click)="askConfirm()">
+                      {{ t('devisAction.send') }}
+                    </button>
+                    <p class="devis-muted devis-small">{{ t('devisAction.sendHint', { email: v.contactEmail }) }}</p>
+                  }
+                }
+                @case ('confirm') {
+                  <p class="devis-confirm">{{ t('devisAction.confirmQuestion', { email: v.contactEmail }) }}</p>
+                  <button type="button" class="btn btn--primary btn--lg btn--block" (click)="send()">
+                    {{ t('devisAction.confirmYes') }}
+                  </button>
+                  <button type="button" class="btn btn--ghost btn--block" (click)="cancel()">
+                    {{ t('devisAction.confirmNo') }}
+                  </button>
+                }
+                @case ('sending') {
+                  <button type="button" class="btn btn--primary btn--lg btn--block" disabled aria-busy="true">
+                    {{ t('devisAction.sending') }}
+                  </button>
+                }
+              }
+
+              <a class="btn btn--ghost btn--block" [href]="v.adminUrl">{{ t('devisAction.edit') }}</a>
+              <p class="devis-muted devis-small">{{ t('devisAction.editHint') }}</p>
+            </aside>
+          </div>
+        } @else {
+          <div class="devis-banner is-error" role="alert">{{ error() }}</div>
+        }
+      }
+    }
+  </div>
+</section>

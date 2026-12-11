@@ -467,6 +467,90 @@ class QuoteAgentIntegrationTest {
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("535")));
     }
 
+    @Test
+    void theTeamEmailCarriesThePricesThePdfAndALinkThatSendsTheDevisOnce() throws Exception {
+        mvc.perform(put("/api/admin/quote-agent/settings").cookie(admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"enabled":true,"notifyEmails":"owner@fk.test","senderName":"FK Catering",
+                                 "validityDays":10,"vatRate":19}
+                                """))
+                .andExpect(status().isOk());
+        when(writer.completeJson(anyString(), contains("rapproches"), anyString())).thenReturn("{\"index\":0}");
+        when(writer.completeJson(anyString(), contains("Tu rédiges"), anyString())).thenReturn("""
+                {"subject":"Votre devis FK","intro":"Bonjour Salma,\\n\\nMerci pour votre demande.","closing":"Bien à vous,"}
+                """);
+        mvc.perform(post("/api/admin/price-links/propose").cookie(admin)).andExpect(status().isOk());
+        mvc.perform(post("/api/admin/price-links/confirm-sure").cookie(admin)).andExpect(status().isOk());
+        JsonNode overview = read(mvc.perform(get("/api/admin/price-links").cookie(admin)));
+        for (JsonNode item : overview.get("items")) {
+            if (!item.get("state").asText().equals("CONFIRMED")) {
+                mvc.perform(put("/api/admin/price-links/" + item.get("productId").asText()).cookie(admin)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json.writeValueAsString(java.util.Map.of("action", "CONFIRM_ROW",
+                                        "rowKey", item.get("proposal").get("key").asText()))))
+                        .andExpect(status().isOk());
+            }
+        }
+
+        String quoteId = submitGuest();
+
+        // The team's e-mail: the lines with their prices, the totals, the PDF and the two buttons.
+        ArgumentCaptor<Mailer.OutgoingMail> mails = ArgumentCaptor.forClass(Mailer.OutgoingMail.class);
+        verify(mailer, times(1)).send(mails.capture());
+        Mailer.OutgoingMail team = mails.getValue();
+        assertThat(team.to()).containsExactly("owner@fk.test");
+        assertThat(team.subject()).endsWith("à valider");
+        assertThat(team.html()).contains("Bac gastronorme inox GN 1/1", "184,000 TND", "248,500 TND", "295,715 TND",
+                "Envoyer le devis au client", "/fr/admin/quotes?open=" + quoteId, "Votre devis FK");
+        assertThat(team.attachments()).singleElement().satisfies(file -> assertThat(file.fileName()).endsWith(".pdf"));
+        java.util.regex.Matcher link = java.util.regex.Pattern.compile("/fr/devis/([A-Za-z0-9_\\-]+\\.[A-Za-z0-9_\\-]+)")
+                .matcher(team.text());
+        assertThat(link.find()).isTrue();
+        String token = link.group(1);
+
+        // Opening the link needs no account and changes nothing.
+        mvc.perform(get("/api/quotes/actions/" + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reference").exists())
+                .andExpect(jsonPath("$.contactEmail").value("salma@clinique.tn"))
+                .andExpect(jsonPath("$.devis.totalHt").value(248.5))
+                .andExpect(jsonPath("$.canSend").value(true));
+        mvc.perform(get("/api/quotes/actions/" + token + "/pdf")).andExpect(status().isOk());
+        verify(mailer, times(1)).send(any());
+
+        // A link changed by one character, or one for another demande, opens nothing.
+        String altered = token.substring(0, token.length() - 1) + (token.endsWith("A") ? "B" : "A");
+        mvc.perform(get("/api/quotes/actions/" + altered)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/quotes/actions/" + altered + "/send")).andExpect(status().isNotFound());
+
+        // The click sends the devis to the client, with the PDF, once.
+        mvc.perform(post("/api/quotes/actions/" + token + "/send"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.draftStatus").value("SENT"))
+                .andExpect(jsonPath("$.sentTo").value("salma@clinique.tn"))
+                .andExpect(jsonPath("$.canSend").value(false));
+        verify(mailer, times(2)).send(mails.capture());
+        assertThat(mails.getValue().to()).containsExactly("salma@clinique.tn");
+        assertThat(mails.getValue().subject()).isEqualTo("Votre devis FK");
+        assertThat(mails.getValue().attachments()).singleElement()
+                .satisfies(file -> assertThat(file.fileName()).endsWith(".pdf"));
+        mvc.perform(post("/api/quotes/actions/" + token + "/send")).andExpect(status().isConflict());
+        verify(mailer, times(2)).send(any());
+    }
+
+    @Test
+    void anExpiredLinkOpensNothing() throws Exception {
+        QuoteActionTokens tokens = new QuoteActionTokens("", "test-only-secret-that-is-longer-than-thirty-two-characters");
+        UUID id = UUID.randomUUID();
+        String fresh = tokens.issue(id, java.time.Instant.now().plusSeconds(60));
+        assertThat(tokens.verify(fresh, java.time.Instant.now())).contains(id);
+        String old = tokens.issue(id, java.time.Instant.now().minusSeconds(1));
+        assertThat(tokens.verify(old, java.time.Instant.now())).isEmpty();
+        assertThat(new QuoteActionTokens("", "another-secret-that-is-longer-than-thirty-two-chars")
+                .verify(fresh, java.time.Instant.now())).isEmpty();
+        mvc.perform(get("/api/quotes/actions/" + old)).andExpect(status().isNotFound());
+    }
+
     private String submitGuest() throws Exception {
         String priced = bac;
         String unpriced = sirop;

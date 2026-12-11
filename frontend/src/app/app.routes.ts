@@ -55,6 +55,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/contact/contact.page').then((m) => m.ContactPage),
       },
       {
+        // The "Envoyer au client" button of the team's e-mail: the signed link
+        // is the key, so the page needs no account.
+        path: 'devis/:token',
+        loadComponent: () =>
+          import('./features/devis-action/devis-action.page').then((m) => m.DevisActionPage),
+      },
+      {
         path: 'login',
         loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
       },

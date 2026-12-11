@@ -1,0 +1,208 @@
+@use '../../../styles/abstracts/mixins' as *;
+
+.devis-page {
+  min-block-size: calc(100svh - var(--header-h));
+  padding-block: calc(var(--header-h) + var(--sp-10)) var(--section-y);
+  background: var(--surface-alt);
+}
+
+.devis-shell {
+  @include container(1180px);
+}
+
+.devis-heading {
+  margin-block-end: var(--sp-6);
+
+  h1 {
+    margin-block: var(--sp-2) 0;
+    font-size: var(--fs-h2);
+  }
+}
+
+.devis-grid {
+  display: grid;
+  gap: var(--sp-6);
+
+  @include bp(lg) {
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+}
+
+.devis-main {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.devis-card {
+  padding: clamp(var(--sp-5), 3vw, var(--sp-8));
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface-card);
+  box-shadow: var(--e-1);
+
+  h1,
+  h2 {
+    margin: 0 0 var(--sp-4);
+    font-size: var(--fs-h4);
+    line-height: var(--lh-snug);
+  }
+}
+
+.devis-center {
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+}
+
+.devis-actions {
+  display: grid;
+  gap: var(--sp-3);
+
+  @include bp(lg) {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + var(--sp-6));
+  }
+}
+
+.devis-client {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--sp-2) var(--sp-5);
+  margin: 0;
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.devis-message,
+.devis-body {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
+  white-space: pre-line;
+  line-height: var(--lh-relaxed, 1.6);
+}
+
+.devis-body {
+  margin: 0;
+}
+
+.devis-subject {
+  margin: 0 0 var(--sp-3);
+}
+
+.devis-table-wrap {
+  overflow-x: auto;
+}
+
+.devis-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+
+  th {
+    padding: var(--sp-2) var(--sp-2);
+    border-block-end: 2px solid var(--border-hairline);
+    color: var(--text-muted);
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--sp-3) var(--sp-2);
+    border-block-end: 1px solid var(--border-hairline);
+    vertical-align: top;
+  }
+
+  .is-center {
+    text-align: center;
+  }
+
+  .is-right {
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+.devis-format {
+  display: block;
+}
+
+.devis-todo {
+  color: var(--c-warning, #c25e00);
+  font-weight: 600;
+}
+
+.devis-totals {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: var(--sp-2) var(--sp-6);
+  margin: var(--sp-5) 0 0;
+  text-align: end;
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .is-strong {
+    color: var(--text-primary);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+}
+
+.devis-banner {
+  display: grid;
+  gap: var(--sp-1);
+  margin-block-end: var(--sp-6);
+  padding: var(--sp-4) var(--sp-5);
+  border-inline-start: 4px solid currentColor;
+  border-radius: var(--r-sm);
+  background: var(--surface-card);
+
+  &.is-success {
+    color: var(--c-success);
+  }
+
+  &.is-error {
+    color: var(--c-error);
+  }
+
+  &.is-warning {
+    color: var(--c-warning, #c25e00);
+  }
+
+  span {
+    color: var(--text-secondary);
+  }
+}
+
+.devis-confirm {
+  margin: 0;
+  font-weight: 600;
+}
+
+.devis-muted {
+  color: var(--text-muted);
+}
+
+.devis-small {
+  margin: 0;
+  font-size: var(--fs-sm);
+}

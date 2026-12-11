@@ -119,6 +119,31 @@ public final class QuoteAgentDtos {
             BigDecimal lineTotal,
             String priceSource) {}
 
+    /**
+     * One demande as the link in the team's e-mail shows it: the client, the
+     * priced lines, the e-mail ready for the client, and whether it can be
+     * sent from there ({@code blockedReason} says why not).
+     */
+    public record ActionView(
+            UUID quoteId,
+            String reference,
+            Instant createdAt,
+            String companyName,
+            String contactName,
+            String contactEmail,
+            String contactPhone,
+            String deliveryCity,
+            String message,
+            DevisResponse devis,
+            QuoteDraftStatus draftStatus,
+            String subject,
+            String body,
+            Instant sentAt,
+            String sentTo,
+            boolean canSend,
+            String blockedReason,
+            String adminUrl) {}
+
     public record DevisResponse(
             UUID quoteId,
             String reference,
