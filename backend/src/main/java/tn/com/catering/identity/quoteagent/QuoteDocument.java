@@ -37,6 +37,10 @@ public class QuoteDocument {
     @Column(length = 2000)
     private String notes;
 
+    /** The discount granted on the whole devis, in %; null on devis drawn before it existed. */
+    @Column(name = "discount_rate", precision = 5, scale = 2)
+    private BigDecimal discountRate;
+
     @Column(name = "generated_at", nullable = false)
     private Instant generatedAt;
 
@@ -52,9 +56,12 @@ public class QuoteDocument {
     public BigDecimal getVatRate() { return vatRate; }
     public int getValidityDays() { return validityDays; }
     public String getNotes() { return notes; }
+    public BigDecimal getDiscountRate() { return discountRate == null ? BigDecimal.ZERO : discountRate; }
     public Instant getGeneratedAt() { return generatedAt; }
 
-    public void update(String fileName, byte[] pdf, BigDecimal vatRate, int validityDays, String notes) {
+    public void update(String fileName, byte[] pdf, BigDecimal vatRate, int validityDays, String notes,
+                       BigDecimal discountRate) {
+        this.discountRate = discountRate;
         this.fileName = fileName;
         this.pdf = java.util.Base64.getEncoder().encodeToString(pdf);
         this.vatRate = vatRate;

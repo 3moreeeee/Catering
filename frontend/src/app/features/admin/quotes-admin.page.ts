@@ -93,6 +93,10 @@ import { QuoteDraftPanel } from './quote-draft-panel';
                           <dd>{{ quote.companyName || '—' }}</dd>
                         </div>
                         <div>
+                          <dt>{{ t('cart.fields.taxId') }}</dt>
+                          <dd>{{ quote.taxId || '—' }}</dd>
+                        </div>
+                        <div>
                           <dt>{{ t('cart.fields.contactPhone') }}</dt>
                           <dd>{{ quote.contactPhone || '—' }}</dd>
                         </div>

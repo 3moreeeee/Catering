@@ -202,7 +202,7 @@ class PackPricingIntegrationTest {
         cart(buyer, id, 2);
 
         mvc.perform(post("/api/cart/submit").cookie(buyer).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"kind\":\"ORDER\",\"contactPhone\":\"22000000\",\"deliveryCity\":\"Sfax\"}"))
+                        .content("{\"kind\":\"ORDER\",\"contactPhone\":\"22000000\",\"deliveryCity\":\"Sfax\",\"taxId\":\"1234567/A/M/000\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.totalAmount").value(24.000))
                 .andExpect(jsonPath("$.lines[0].quantity").value(2))

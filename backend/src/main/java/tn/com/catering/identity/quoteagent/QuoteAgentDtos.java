@@ -101,10 +101,12 @@ public final class QuoteAgentDtos {
             @Min(1) @Max(365) int validityDays,
             @Size(max = 2000) String notes,
             /** False keeps the e-mail as it is (the PDF is only brought up to date); missing means true. */
-            Boolean rewriteEmail) {
+            Boolean rewriteEmail,
+            /** A discount on the whole devis, in %, for a faithful client; missing keeps the current one. */
+            @DecimalMin("0") @DecimalMax("90") @Digits(integer = 2, fraction = 2) BigDecimal discountRate) {
 
         public DevisRequest(List<DevisLineRequest> lines, BigDecimal vatRate, int validityDays, String notes) {
-            this(lines, vatRate, validityDays, notes, null);
+            this(lines, vatRate, validityDays, notes, null, null);
         }
     }
 
@@ -129,6 +131,7 @@ public final class QuoteAgentDtos {
             String reference,
             Instant createdAt,
             String companyName,
+            String taxId,
             String contactName,
             String contactEmail,
             String contactPhone,
@@ -157,5 +160,9 @@ public final class QuoteAgentDtos {
             boolean hasUnpricedLines,
             String pdfFile,
             Instant pdfGeneratedAt,
-            boolean sent) {}
+            boolean sent,
+            /** Before the discount; totalHt is what remains after it. */
+            BigDecimal grossHt,
+            BigDecimal discountRate,
+            BigDecimal discount) {}
 }

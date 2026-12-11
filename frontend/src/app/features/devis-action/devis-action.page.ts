@@ -26,6 +26,7 @@ interface ActionView {
   readonly reference: string;
   readonly createdAt: string;
   readonly companyName: string | null;
+  readonly taxId: string | null;
   readonly contactName: string | null;
   readonly contactEmail: string;
   readonly contactPhone: string | null;
@@ -35,6 +36,9 @@ interface ActionView {
     readonly lines: readonly ActionLine[];
     readonly vatRate: number;
     readonly totalHt: number;
+    readonly grossHt?: number;
+    readonly discountRate?: number;
+    readonly discount?: number;
     readonly vat: number;
     readonly totalTtc: number;
     readonly hasUnpricedLines: boolean;

@@ -66,6 +66,10 @@ public class Quote {
     @Column(name = "contact_phone", length = 30)
     private String contactPhone;
 
+    /** The client's matricule fiscal, asked on every demande. */
+    @Column(name = "tax_id", length = 40)
+    private String taxId;
+
     @Column(name = "delivery_city", length = 120)
     private String deliveryCity;
 
@@ -161,6 +165,8 @@ public class Quote {
     public void setCompanyName(String companyName) { this.companyName = companyName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+    public String getTaxId() { return taxId; }
+    public void setTaxId(String taxId) { this.taxId = taxId; }
     public String getDeliveryCity() { return deliveryCity; }
     public void setDeliveryCity(String deliveryCity) { this.deliveryCity = deliveryCity; }
     public String getMessage() { return message; }

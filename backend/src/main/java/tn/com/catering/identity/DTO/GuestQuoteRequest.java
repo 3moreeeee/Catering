@@ -25,6 +25,10 @@ public record GuestQuoteRequest(
 
         @Size(max = 180) String companyName,
 
+        @NotBlank(message = "Votre matricule fiscal est obligatoire.")
+        @Pattern(regexp = QuoteSubmitRequest.TAX_ID, message = "Ce matricule fiscal n'est pas valide.")
+        String taxId,
+
         @NotBlank(message = "Votre e-mail est obligatoire.")
         @Email(message = "Cet e-mail n'est pas valide.")
         @Size(max = 254) String contactEmail,

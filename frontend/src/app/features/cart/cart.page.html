@@ -284,6 +284,23 @@
                       autocomplete="organization"
                     />
                   </div>
+                  <div class="field">
+                    <label class="field__label" for="cart-tax-id"
+                      >{{ t('cart.fields.taxId') }}
+                      <span class="field__required" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="cart-tax-id"
+                      class="control"
+                      type="text"
+                      formControlName="taxId"
+                      autocomplete="off"
+                      [placeholder]="t('cart.fields.taxIdPlaceholder')"
+                      aria-required="true"
+                      aria-describedby="cart-tax-id-hint"
+                    />
+                    <small id="cart-tax-id-hint" class="field__hint">{{ t('cart.fields.taxIdHint') }}</small>
+                  </div>
                   <div class="cart-form__pair">
                     <div class="field">
                       <label class="field__label" for="cart-phone"

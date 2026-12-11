@@ -160,6 +160,11 @@
     margin: 0;
   }
 
+  .is-discount {
+    color: var(--c-success);
+    font-weight: 600;
+  }
+
   .is-strong {
     color: var(--text-primary);
     font-size: var(--fs-lg);

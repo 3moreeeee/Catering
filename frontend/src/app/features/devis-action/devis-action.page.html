@@ -35,6 +35,8 @@
                 <dl class="devis-client">
                   <dt>{{ t('devisAction.who') }}</dt>
                   <dd>{{ client() }}</dd>
+                  <dt>{{ t('devisAction.taxId') }}</dt>
+                  <dd>{{ v.taxId || '—' }}</dd>
                   <dt>{{ t('devisAction.email') }}</dt>
                   <dd><a [href]="'mailto:' + v.contactEmail">{{ v.contactEmail }}</a></dd>
                   @if (v.contactPhone) {
@@ -93,8 +95,17 @@
                   </table>
                 </div>
                 <dl class="devis-totals">
-                  <dt>{{ t('devisAction.totalHt') }}</dt>
-                  <dd>{{ money(v.devis.totalHt) }}</dd>
+                  @if (v.devis.discount) {
+                    <dt>{{ t('devisAction.totalGross') }}</dt>
+                    <dd>{{ money(v.devis.grossHt) }}</dd>
+                    <dt class="is-discount">{{ t('devisAction.discount', { rate: rate(v.devis.discountRate ?? 0) }) }}</dt>
+                    <dd class="is-discount">- {{ money(v.devis.discount) }}</dd>
+                    <dt>{{ t('devisAction.totalNet') }}</dt>
+                    <dd>{{ money(v.devis.totalHt) }}</dd>
+                  } @else {
+                    <dt>{{ t('devisAction.totalHt') }}</dt>
+                    <dd>{{ money(v.devis.totalHt) }}</dd>
+                  }
                   <dt>{{ t('devisAction.vat', { rate: rate(v.devis.vatRate) }) }}</dt>
                   <dd>{{ money(v.devis.vat) }}</dd>
                   <dt class="is-strong">{{ t('devisAction.totalTtc') }}</dt>

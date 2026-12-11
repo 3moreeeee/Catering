@@ -344,6 +344,10 @@ export interface Devis {
   readonly pdfFile: string | null;
   readonly pdfGeneratedAt: string | null;
   readonly sent: boolean;
+  /** Before the discount; totalHt is what remains after it. */
+  readonly grossHt?: number;
+  readonly discountRate?: number;
+  readonly discount?: number;
 }
 
 export interface DevisRequest {
@@ -358,6 +362,8 @@ export interface DevisRequest {
   readonly notes: string | null;
   /** False only brings the PDF up to date and leaves the e-mail as it is. */
   readonly rewriteEmail?: boolean;
+  /** A discount on the whole devis, in %, for a faithful client. */
+  readonly discountRate?: number;
 }
 
 export interface Page<T> {

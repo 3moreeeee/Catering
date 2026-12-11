@@ -265,8 +265,10 @@ public class QuoteAgentService {
                 line.adminEdit(edit.name().strip(), edit.quantity(), edit.unitPrice());
             }
             quote.recomputeTotal();
+            BigDecimal discount = request.discountRate() != null ? request.discountRate()
+                    : documents.findById(quoteId).map(QuoteDocument::getDiscountRate).orElse(BigDecimal.ZERO);
             QuotePdfRenderer.Terms terms = new QuotePdfRenderer.Terms(request.vatRate(), request.validityDays(),
-                    request.notes() == null || request.notes().isBlank() ? null : request.notes().strip());
+                    request.notes() == null || request.notes().isBlank() ? null : request.notes().strip(), discount);
             if (!storeDocument(quote, settings, terms)) {
                 throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "pdf_failed", "Le PDF n'a pas pu être créé.");
             }
@@ -297,7 +299,8 @@ public class QuoteAgentService {
             return false;
         }
         QuoteDocument document = documents.findById(quote.getId()).orElseGet(() -> new QuoteDocument(quote.getId()));
-        document.update(QuotePdfRenderer.fileName(quote), pdf, terms.vatRate(), terms.validityDays(), terms.notes());
+        document.update(QuotePdfRenderer.fileName(quote), pdf, terms.vatRate(), terms.validityDays(), terms.notes(),
+                terms.discountRate());
         documents.save(document);
         return true;
     }
@@ -312,15 +315,17 @@ public class QuoteAgentService {
         BigDecimal rate = document != null ? document.getVatRate()
                 : settings.getVatRate() == null ? BigDecimal.ZERO : settings.getVatRate();
         int validity = document != null ? document.getValidityDays() : settings.getValidityDays();
-        BigDecimal net = quote.getTotalAmount() == null ? BigDecimal.ZERO : quote.getTotalAmount();
-        BigDecimal vat = net.multiply(rate).divide(BigDecimal.valueOf(100), 3, java.math.RoundingMode.HALF_UP);
+        DevisTotals totals = DevisTotals.of(quote.getTotalAmount(),
+                document == null ? BigDecimal.ZERO : document.getDiscountRate(), rate);
         List<QuoteAgentDtos.DevisLine> lines = quote.getLines().stream().map(l -> new QuoteAgentDtos.DevisLine(
                 l.getId(), l.getProductName(), l.getFormatValue(), l.getQuantity(), l.getPackQuantity(),
                 l.getUnitLabel(), l.getUnitPrice(), l.getLineTotal(), l.getPriceSource())).toList();
         return new QuoteAgentDtos.DevisResponse(quote.getId(), quote.getReference(), lines, rate, validity,
-                document == null ? null : document.getNotes(), net, vat, net.add(vat), quote.isHasUnpricedLines(),
+                document == null ? null : document.getNotes(), totals.net(), totals.vat(), totals.ttc(),
+                quote.isHasUnpricedLines(),
                 document == null ? null : document.getFileName(), document == null ? null : document.getGeneratedAt(),
-                quote.getDraftStatus() == QuoteDraftStatus.SENT);
+                quote.getDraftStatus() == QuoteDraftStatus.SENT, totals.gross(), totals.discountRate(),
+                totals.discount());
     }
 
     // ---------------------------------------------------------------- helpers
@@ -376,7 +381,8 @@ public class QuoteAgentService {
             QuoteAgentDtos.DevisResponse devis = devisResponse(quote, documents.findById(quoteId).orElse(null));
             String blocked = blockedReason(quote, devis);
             return new QuoteAgentDtos.ActionView(quote.getId(), quote.getReference(), quote.getCreatedAt(),
-                    quote.getCompanyName(), quote.getContactName(), quote.getContactEmail(), quote.getContactPhone(),
+                    quote.getCompanyName(), quote.getTaxId(), quote.getContactName(), quote.getContactEmail(),
+                    quote.getContactPhone(),
                     quote.getDeliveryCity(), quote.getMessage(), devis, quote.getDraftStatus(), quote.getDraftSubject(),
                     quote.getDraftBody(), quote.getSentAt(), quote.getSentTo(), blocked == null, blocked,
                     adminUrl(quoteId));

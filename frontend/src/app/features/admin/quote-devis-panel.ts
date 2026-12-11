@@ -141,6 +141,38 @@ interface EditableLine {
                 [readonly]="d.sent"
               />
             </div>
+            <div class="field devis__discount">
+              <label class="field__label" [attr.for]="'discount-' + quote().id">{{ t('discount') }}</label>
+              <div class="devis__discount-row">
+                <input
+                  [id]="'discount-' + quote().id"
+                  class="control"
+                  type="number"
+                  min="0"
+                  max="90"
+                  step="0.5"
+                  [(ngModel)]="discountRate"
+                  (ngModelChange)="touch()"
+                  [readonly]="d.sent"
+                />
+                @if (!d.sent) {
+                  <div class="devis__chips" role="group" [attr.aria-label]="t('discountQuick')">
+                    @for (rate of quickRates; track rate) {
+                      <button
+                        type="button"
+                        class="devis__chip"
+                        [class.is-active]="+discountRate === rate"
+                        [attr.aria-pressed]="+discountRate === rate"
+                        (click)="setDiscount(rate)"
+                      >
+                        {{ rate === 0 ? t('noDiscount') : rate + ' %' }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              <small class="field__hint">{{ t('discountHint') }}</small>
+            </div>
             <div class="field devis__notes">
               <label class="field__label" [attr.for]="'notes-' + quote().id">{{ t('notes') }}</label>
               <textarea
@@ -157,9 +189,18 @@ interface EditableLine {
           </div>
 
           <dl class="devis__totals u-nums">
-            <div><dt>{{ t('totalHt') }}</dt><dd>{{ money(totals().net) }}</dd></div>
+            @if (totals().discount > 0) {
+              <div><dt>{{ t('totalGross') }}</dt><dd>{{ money(totals().brut) }}</dd></div>
+              <div class="is-discount">
+                <dt>{{ t('discountAmount', { rate: discountRate }) }}</dt>
+                <dd>- {{ money(totals().discount) }}</dd>
+              </div>
+              <div><dt>{{ t('totalNet') }}</dt><dd>{{ money(totals().net) }}</dd></div>
+            } @else {
+              <div><dt>{{ t('totalHt') }}</dt><dd>{{ money(totals().net) }}</dd></div>
+            }
             <div><dt>{{ t('vatAmount', { rate: vatRate }) }}</dt><dd>{{ money(totals().vat) }}</dd></div>
-            <div class="is-grand"><dt>{{ t('totalTtc') }}</dt><dd>{{ money(totals().gross) }} TND</dd></div>
+            <div class="is-grand"><dt>{{ t('totalTtc') }}</dt><dd>{{ money(totals().ttc) }} TND</dd></div>
             @if (totals().missing) {
               <p class="devis__missing">{{ t('missing') }}</p>
             }
@@ -283,8 +324,47 @@ interface EditableLine {
       grid-template-columns: repeat(2, minmax(0, 9rem));
       gap: var(--sp-3);
     }
-    .devis__notes {
+    .devis__notes,
+    .devis__discount {
       grid-column: 1 / -1;
+    }
+    .devis__discount-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+    .devis__discount-row .control {
+      inline-size: 6rem;
+    }
+    .devis__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-1);
+    }
+    .devis__chip {
+      padding: 0.3rem 0.7rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--fs-sm);
+      cursor: pointer;
+    }
+    .devis__chip:hover,
+    .devis__chip.is-active {
+      border-color: var(--c-success);
+      color: var(--c-success);
+    }
+    .devis__chip.is-active {
+      background: var(--c-food-100);
+      font-weight: 600;
+    }
+    .devis__totals .is-discount dt,
+    .devis__totals .is-discount dd {
+      color: var(--c-success);
+      font-weight: 600;
     }
     .devis__totals {
       display: grid;
@@ -360,6 +440,9 @@ export class QuoteDevisPanel {
   vatRate = 19;
   validityDays = 15;
   notes = '';
+  /** A discount on the whole devis, in %; the unit prices stay the price list's. */
+  discountRate: number | string = 0;
+  readonly quickRates = [0, 2, 3, 5, 10, 15, 20];
 
   readonly totals = computed(() => {
     this.edits();
@@ -370,13 +453,21 @@ export class QuoteDevisPanel {
       if (total === null) missing = true;
       else net += total;
     }
+    // As the server computes it: discount on the gross, VAT on what remains.
+    const brut = Math.round(net * 1000) / 1000;
+    const discount = Math.round(brut * this.discountPercent() * 10) / 1000;
+    const after = Math.round((brut - discount) * 1000) / 1000;
     const rate = Number(this.vatRate) || 0;
-    const vat = Math.round(net * rate * 10) / 1000;
-    return { net, vat, gross: net + vat, missing };
+    const vat = Math.round(after * rate * 10) / 1000;
+    return { brut, discount, net: after, vat, ttc: Math.round((after + vat) * 1000) / 1000, missing };
   });
 
   readonly invalid = computed(() => {
     this.edits();
+    const discount = Number(this.discountRate);
+    if (!Number.isFinite(discount) || discount < 0 || discount > 90) {
+      return 'La remise doit être entre 0 et 90 %.';
+    }
     for (const row of this.rows()) {
       if (!row.name.trim()) return 'Chaque ligne doit avoir une désignation.';
       if (!Number.isInteger(Number(row.quantity)) || Number(row.quantity) < 1) {
@@ -416,8 +507,19 @@ export class QuoteDevisPanel {
     this.vatRate = devis.vatRate;
     this.validityDays = devis.validityDays;
     this.notes = devis.notes ?? '';
+    this.discountRate = devis.discountRate ?? 0;
     this.setDirty(false);
     this.edits.update((n) => n + 1);
+  }
+
+  setDiscount(rate: number): void {
+    this.discountRate = rate;
+    this.touch();
+  }
+
+  private discountPercent(): number {
+    const value = Number(this.discountRate);
+    return Number.isFinite(value) && value > 0 ? Math.min(value, 90) : 0;
   }
 
   touch(): void {
@@ -470,6 +572,7 @@ export class QuoteDevisPanel {
         vatRate: Number(this.vatRate),
         validityDays: Number(this.validityDays),
         notes: this.notes.trim() || null,
+        discountRate: Math.round(this.discountPercent() * 100) / 100,
         rewriteEmail,
       });
       this.show(devis);

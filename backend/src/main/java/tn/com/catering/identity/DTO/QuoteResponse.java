@@ -28,4 +28,5 @@ public record QuoteResponse(
         Instant updatedAt,
         /** The quote agent's e-mail: NONE, PENDING, READY, FAILED or SENT. */
         QuoteDraftStatus draftStatus,
-        Instant sentAt) {}
+        Instant sentAt,
+        String taxId) {}

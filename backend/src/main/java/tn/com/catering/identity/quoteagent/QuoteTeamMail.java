@@ -38,6 +38,7 @@ final class QuoteTeamMail {
         StringBuilder out = new StringBuilder();
         out.append("Nouvelle demande de devis ").append(quote.getReference()).append("\n\n");
         out.append("Client : ").append(who(quote)).append("\n");
+        out.append("Matricule fiscal : ").append(orDash(quote.getTaxId())).append("\n");
         out.append("E-mail : ").append(quote.getContactEmail()).append("\n");
         out.append("Téléphone : ").append(orDash(quote.getContactPhone())).append("\n");
         if (present(quote.getDeliveryCity())) out.append("Ville : ").append(quote.getDeliveryCity()).append("\n");
@@ -51,7 +52,14 @@ final class QuoteTeamMail {
             out.append(line.lineTotal() == null ? "prix à confirmer" : QuoteDraftComposer.money(line.lineTotal()));
             out.append("\n");
         }
-        out.append("\nTotal HT : ").append(QuoteDraftComposer.money(devis.totalHt())).append("\n");
+        if (discounted(devis)) {
+            out.append("\nTotal HT brut : ").append(QuoteDraftComposer.money(devis.grossHt())).append("\n");
+            out.append("Remise ").append(DevisTotals.percent(devis.discountRate())).append(" % : - ")
+                    .append(QuoteDraftComposer.money(devis.discount())).append("\n");
+            out.append("Total HT net : ").append(QuoteDraftComposer.money(devis.totalHt())).append("\n");
+        } else {
+            out.append("\nTotal HT : ").append(QuoteDraftComposer.money(devis.totalHt())).append("\n");
+        }
         out.append("TVA ").append(rate(devis.vatRate())).append(" % : ").append(QuoteDraftComposer.money(devis.vat())).append("\n");
         out.append("Total TTC : ").append(QuoteDraftComposer.money(devis.totalTtc())).append("\n\n");
         out.append(state(quote, devis, ready)).append("\n\n");
@@ -83,6 +91,7 @@ final class QuoteTeamMail {
         h.append("<tr><td style=\"padding:8px 28px 4px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" "
                 + "style=\"font-size:15px;line-height:1.6\">");
         row(h, "Client", esc(who(quote)));
+        row(h, "Matricule fiscal", esc(orDash(quote.getTaxId())));
         row(h, "E-mail", "<a href=\"mailto:" + esc(quote.getContactEmail()) + "\" style=\"color:" + GREEN + "\">"
                 + esc(quote.getContactEmail()) + "</a>");
         row(h, "Téléphone", esc(orDash(quote.getContactPhone())));
@@ -117,7 +126,14 @@ final class QuoteTeamMail {
         // Totals
         h.append("<tr><td style=\"padding:10px 28px 0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" "
                 + "cellspacing=\"0\" style=\"font-size:15px\">");
-        total(h, "Total HT", QuoteDraftComposer.money(devis.totalHt()), false);
+        if (discounted(devis)) {
+            total(h, "Total HT brut", QuoteDraftComposer.money(devis.grossHt()), false);
+            total(h, "Remise " + DevisTotals.percent(devis.discountRate()) + " %",
+                    "- " + QuoteDraftComposer.money(devis.discount()), false);
+            total(h, "Total HT net", QuoteDraftComposer.money(devis.totalHt()), false);
+        } else {
+            total(h, "Total HT", QuoteDraftComposer.money(devis.totalHt()), false);
+        }
         total(h, "TVA " + rate(devis.vatRate()) + " %", QuoteDraftComposer.money(devis.vat()), false);
         total(h, "Total TTC", QuoteDraftComposer.money(devis.totalTtc()), true);
         h.append("</table></td></tr>");
@@ -170,6 +186,10 @@ final class QuoteTeamMail {
             return "Certains prix sont à confirmer : complétez-les avec « Modifier » avant d'envoyer le devis.";
         }
         return "Tous les prix viennent de la liste de prix. Vérifiez le devis, puis envoyez-le au client.";
+    }
+
+    private static boolean discounted(QuoteAgentDtos.DevisResponse devis) {
+        return devis.discountRate() != null && devis.discountRate().signum() > 0;
     }
 
     private static void row(StringBuilder h, String label, String value) {

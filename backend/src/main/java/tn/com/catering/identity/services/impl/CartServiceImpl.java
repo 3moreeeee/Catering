@@ -125,6 +125,10 @@ public class CartServiceImpl implements CartService {
                 new ApiException(HttpStatus.NOT_FOUND, "person_not_found", "Compte introuvable."));
 
         QuoteKind kind = request.kind() == null ? QuoteKind.QUOTE : request.kind();
+        String taxId = taxId(request.taxId());
+        if (taxId == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "tax_id_required", "Votre matricule fiscal est obligatoire.");
+        }
         String contactPhone = firstNonBlank(request.contactPhone(), person.getPhone());
         String deliveryCity = firstNonBlank(request.deliveryCity(), null);
         if (kind == QuoteKind.ORDER) {
@@ -145,6 +149,7 @@ public class CartServiceImpl implements CartService {
         quote.setContactName(firstNonBlank(
                 request.contactName(), joinName(person.getFirstName(), person.getLastName())));
         quote.setCompanyName(firstNonBlank(request.companyName(), person.getCompanyName()));
+        quote.setTaxId(taxId);
         quote.setContactPhone(contactPhone);
         quote.setDeliveryCity(deliveryCity);
         quote.setMessage(request.message());
@@ -189,6 +194,7 @@ public class CartServiceImpl implements CartService {
         quote.setKind(QuoteKind.QUOTE);
         quote.setContactName(request.contactName().trim());
         quote.setCompanyName(blankToNull(request.companyName()));
+        quote.setTaxId(taxId(request.taxId()));
         quote.setContactPhone(request.contactPhone().trim());
         quote.setDeliveryCity(blankToNull(request.deliveryCity()));
         quote.setMessage(blankToNull(request.message()));
@@ -248,6 +254,13 @@ public class CartServiceImpl implements CartService {
 
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    /** "1234567 / a / m / 000" → "1234567/A/M/000": trimmed, single-spaced, upper case. */
+    private static String taxId(String value) {
+        String trimmed = blankToNull(value);
+        return trimmed == null ? null
+                : trimmed.replaceAll("\\s*/\\s*", "/").replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
     }
 
     private static String firstNonBlank(String preferred, String fallback) {

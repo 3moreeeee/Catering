@@ -84,6 +84,7 @@ export interface Quote {
   readonly contactEmail: string;
   readonly contactName: string | null;
   readonly companyName: string | null;
+  readonly taxId?: string | null;
   readonly contactPhone: string | null;
   readonly deliveryCity: string | null;
   readonly message: string | null;
@@ -101,6 +102,7 @@ export interface Quote {
 export interface QuoteSubmitPayload {
   readonly contactName?: string;
   readonly companyName?: string;
+  readonly taxId?: string;
   readonly contactPhone?: string;
   readonly deliveryCity?: string;
   readonly message?: string;
@@ -111,6 +113,7 @@ export interface QuoteSubmitPayload {
 export interface GuestQuotePayload {
   readonly contactName: string;
   readonly companyName?: string;
+  readonly taxId: string;
   readonly contactEmail: string;
   readonly contactPhone: string;
   readonly deliveryCity?: string;

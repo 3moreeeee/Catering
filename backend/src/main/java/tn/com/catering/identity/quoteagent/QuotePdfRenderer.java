@@ -38,7 +38,16 @@ import tn.com.catering.identity.entities.QuoteLine;
 @Component
 public class QuotePdfRenderer {
 
-    public record Terms(BigDecimal vatRate, int validityDays, String notes) {}
+    public record Terms(BigDecimal vatRate, int validityDays, String notes, BigDecimal discountRate) {
+
+        public Terms(BigDecimal vatRate, int validityDays, String notes) {
+            this(vatRate, validityDays, notes, BigDecimal.ZERO);
+        }
+
+        public Terms {
+            if (discountRate == null) discountRate = BigDecimal.ZERO;
+        }
+    }
 
     private static final ZoneId TUNIS = ZoneId.of("Africa/Tunis");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -123,6 +132,9 @@ public class QuotePdfRenderer {
         if (quote.getContactName() != null && !quote.getContactName().isBlank()) {
             client.add(new String[] {client.isEmpty() ? "b" : "r", quote.getContactName()});
         }
+        if (quote.getTaxId() != null && !quote.getTaxId().isBlank()) {
+            client.add(new String[] {"r", "Matricule fiscal : " + quote.getTaxId()});
+        }
         if (quote.getContactEmail() != null) client.add(new String[] {"r", quote.getContactEmail()});
         if (quote.getContactPhone() != null && !quote.getContactPhone().isBlank()) client.add(new String[] {"r", quote.getContactPhone()});
         if (quote.getDeliveryCity() != null && !quote.getDeliveryCity().isBlank()) {
@@ -191,25 +203,37 @@ public class QuotePdfRenderer {
     }
 
     private float totals(Pen pen, Quote quote, Terms terms, float y) throws IOException {
-        if (y - 70 < BOTTOM) {
+        DevisTotals totals = DevisTotals.of(quote.getTotalAmount(), terms.discountRate(), terms.vatRate());
+        // With a discount, two more rows: the discount itself and the net total it leaves.
+        float extra = totals.discounted() ? 32 : 0;
+        if (y - 70 - extra < BOTTOM) {
             pen.newPage();
             y = H - M;
         }
-        BigDecimal net = quote.getTotalAmount() == null ? BigDecimal.ZERO : quote.getTotalAmount();
-        BigDecimal vat = net.multiply(terms.vatRate()).divide(BigDecimal.valueOf(100), 3, RoundingMode.HALF_UP);
         float x = W - M - 210;
-        pen.text(REGULAR, 9.5f, x + 10, y - 12, "Total HT", INK);
-        pen.right(REGULAR, 9.5f, W - M - 10, y - 12, money(net), INK);
-        pen.text(REGULAR, 9.5f, x + 10, y - 28, "TVA " + terms.vatRate().stripTrailingZeros().toPlainString() + " %", INK);
-        pen.right(REGULAR, 9.5f, W - M - 10, y - 28, money(vat), INK);
-        pen.fill(x, y - 58, 210, 22, GREEN);
-        pen.text(BOLD, 10.5f, x + 10, y - 50.5f, "Total TTC", Color.WHITE);
-        pen.right(BOLD, 10.5f, W - M - 10, y - 50.5f, money(net.add(vat)) + " TND", Color.WHITE);
-        if (quote.isHasUnpricedLines()) {
-            pen.right(REGULAR, 8, W - M, y - 70, "Hors articles dont le prix reste à confirmer.", MUTED);
-            return y - 70;
+        float row = y - 12;
+        pen.text(REGULAR, 9.5f, x + 10, row, totals.discounted() ? "Total HT brut" : "Total HT", INK);
+        pen.right(REGULAR, 9.5f, W - M - 10, row, money(totals.gross()), INK);
+        if (totals.discounted()) {
+            row -= 16;
+            pen.text(BOLD, 9.5f, x + 10, row, "Remise " + DevisTotals.percent(totals.discountRate()) + " %", GREEN);
+            pen.right(BOLD, 9.5f, W - M - 10, row, "- " + money(totals.discount()), GREEN);
+            row -= 16;
+            pen.text(REGULAR, 9.5f, x + 10, row, "Total HT net", INK);
+            pen.right(REGULAR, 9.5f, W - M - 10, row, money(totals.net()), INK);
         }
-        return y - 58;
+        row -= 16;
+        pen.text(REGULAR, 9.5f, x + 10, row, "TVA " + totals.vatRate().stripTrailingZeros().toPlainString() + " %", INK);
+        pen.right(REGULAR, 9.5f, W - M - 10, row, money(totals.vat()), INK);
+        float band = row - 30;
+        pen.fill(x, band, 210, 22, GREEN);
+        pen.text(BOLD, 10.5f, x + 10, band + 7.5f, "Total TTC", Color.WHITE);
+        pen.right(BOLD, 10.5f, W - M - 10, band + 7.5f, money(totals.ttc()) + " TND", Color.WHITE);
+        if (quote.isHasUnpricedLines()) {
+            pen.right(REGULAR, 8, W - M, band - 12, "Hors articles dont le prix reste à confirmer.", MUTED);
+            return band - 12;
+        }
+        return band;
     }
 
     private void conditions(Pen pen, Quote quote, Terms terms, float y) throws IOException {

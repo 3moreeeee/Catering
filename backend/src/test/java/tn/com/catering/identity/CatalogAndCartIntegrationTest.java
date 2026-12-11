@@ -164,7 +164,7 @@ class CatalogAndCartIntegrationTest {
 
         addToCart(owner, id, 2);
         String quoteId = read(mvc.perform(post("/api/cart/submit").cookie(owner)
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"1234567/A/M/000\"}"))
                 .andExpect(status().isCreated())).get("id").asText();
 
         mvc.perform(get("/api/cart").cookie(stranger))
@@ -190,7 +190,7 @@ class CatalogAndCartIntegrationTest {
 
         mvc.perform(post("/api/cart/submit").cookie(client)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"deliveryCity\":\"Tunis\"}"))
+                        .content("{\"deliveryCity\":\"Tunis\",\"taxId\":\"1234567/A/M/000\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.reference").exists())
                 .andExpect(jsonPath("$.status").value("SUBMITTED"))
@@ -214,13 +214,13 @@ class CatalogAndCartIntegrationTest {
         Cookie client = register("buyer-e@fk.test");
 
         mvc.perform(post("/api/cart/submit").cookie(client)
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"1234567/A/M/000\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("cart_empty"));
 
         addToCart(client, id, 1);
         mvc.perform(post("/api/cart/submit").cookie(client)
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"1234567/A/M/000\"}"))
                 .andExpect(status().isCreated());
 
         mvc.perform(get("/api/cart").cookie(client))
@@ -275,7 +275,7 @@ class CatalogAndCartIntegrationTest {
         Cookie client = register("buyer-g@fk.test");
         addToCart(client, id, 1);
         String quoteId = read(mvc.perform(post("/api/cart/submit").cookie(client)
-                .contentType(MediaType.APPLICATION_JSON).content("{}"))).get("id").asText();
+                .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"1234567/A/M/000\"}"))).get("id").asText();
 
         mvc.perform(patch("/api/quotes/" + quoteId + "/status").cookie(client)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ANSWERED\"}"))
@@ -364,7 +364,7 @@ class CatalogAndCartIntegrationTest {
         Cookie client = register("buyer-i@fk.test");
         addToCart(client, id, 1);
         mvc.perform(post("/api/cart/submit").cookie(client)
-                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isCreated());
+                .contentType(MediaType.APPLICATION_JSON).content("{\"taxId\":\"1234567/A/M/000\"}")).andExpect(status().isCreated());
 
         mvc.perform(get("/api/admin/stats").cookie(admin))
                 .andExpect(status().isOk())
@@ -394,7 +394,7 @@ class CatalogAndCartIntegrationTest {
         String priced = createProduct(PRICED_PRODUCT);
         String unpriced = createProduct(UNPRICED_PRODUCT);
         String body = """
-                {"contactName":"Salma Ben Ali","companyName":"Clinique du Lac",
+                {"contactName":"Salma Ben Ali","companyName":"Clinique du Lac","taxId":"1234567 / a / m / 000",
                  "contactEmail":"Salma@Clinique.TN","contactPhone":"+216 71 000 000",
                  "message":"Livraison à Tunis",
                  "items":[{"productId":"%s","quantity":2},{"productId":"%s","quantity":5},
@@ -407,6 +407,7 @@ class CatalogAndCartIntegrationTest {
                 .andExpect(jsonPath("$.kind").value("QUOTE"))
                 .andExpect(jsonPath("$.reference").value(org.hamcrest.Matchers.startsWith("DEV-")))
                 .andExpect(jsonPath("$.contactEmail").value("salma@clinique.tn"))
+                .andExpect(jsonPath("$.taxId").value("1234567/A/M/000"))
                 // The repeated product became one line of three, priced by the
                 // catalogue rather than by anything the browser sent.
                 .andExpect(jsonPath("$.lines.length()").value(2))
@@ -426,11 +427,15 @@ class CatalogAndCartIntegrationTest {
     void aGuestQuoteNeedsContactDetailsAndRefusesRobotsAndFloods() throws Exception {
         String id = createProduct(PRICED_PRODUCT);
         String line = "[{\"productId\":\"" + id + "\",\"quantity\":1}]";
-        String valid = "{\"contactName\":\"A\",\"contactEmail\":\"a@b.tn\",\"contactPhone\":\"22 000 000\",\"items\":" + line;
+        String valid = "{\"contactName\":\"A\",\"taxId\":\"1234567AAM000\",\"contactEmail\":\"a@b.tn\",\"contactPhone\":\"22 000 000\",\"items\":" + line;
 
         mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"contactName\":\"A\",\"contactPhone\":\"22 000 000\",\"items\":" + line + "}"))
+                .andExpect(status().isUnprocessableEntity());
+        // The matricule fiscal is required.
+        mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
+                        .contentType(MediaType.APPLICATION_JSON).content(valid.replace("1234567AAM000", " ") + "}"))
                 .andExpect(status().isUnprocessableEntity());
         mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "198.51.100.1")
                         .contentType(MediaType.APPLICATION_JSON).content(valid.replace(line, "[]") + "}"))

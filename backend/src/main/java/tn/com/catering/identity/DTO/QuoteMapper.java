@@ -27,7 +27,8 @@ public class QuoteMapper {
                 quote.getCreatedAt(),
                 quote.getUpdatedAt(),
                 quote.getDraftStatus(),
-                quote.getSentAt());
+                quote.getSentAt(),
+                quote.getTaxId());
     }
 
     public QuoteLineResponse toResponse(QuoteLine line) {

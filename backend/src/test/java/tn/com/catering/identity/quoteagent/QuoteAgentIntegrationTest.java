@@ -539,6 +539,63 @@ class QuoteAgentIntegrationTest {
     }
 
     @Test
+    void aDiscountForAFaithfulClientComesOffTheTotalNotThePrices() throws Exception {
+        when(writer.completeJson(anyString(), contains("rapproches"), anyString())).thenReturn("{\"index\":0}");
+        when(writer.completeJson(anyString(), contains("Tu rédiges"), anyString())).thenReturn("""
+                {"subject":"Votre devis FK","intro":"Bonjour Salma,","closing":"Bien à vous,"}
+                """);
+        mvc.perform(post("/api/admin/price-links/propose").cookie(admin)).andExpect(status().isOk());
+        mvc.perform(post("/api/admin/price-links/confirm-sure").cookie(admin)).andExpect(status().isOk());
+        JsonNode overview = read(mvc.perform(get("/api/admin/price-links").cookie(admin)));
+        for (JsonNode item : overview.get("items")) {
+            if (!item.get("state").asText().equals("CONFIRMED")) {
+                mvc.perform(put("/api/admin/price-links/" + item.get("productId").asText()).cookie(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("action", "CONFIRM_ROW",
+                                "rowKey", item.get("proposal").get("key").asText()))));
+            }
+        }
+        String quoteId = submitGuest();
+        JsonNode devis = read(mvc.perform(get("/api/admin/quotes/" + quoteId + "/devis").cookie(admin)));
+        java.util.List<java.util.Map<String, Object>> lines = new java.util.ArrayList<>();
+        for (JsonNode line : devis.get("lines")) {
+            lines.add(java.util.Map.of("id", line.get("id").asText(), "name", line.get("name").asText(),
+                    "quantity", line.get("quantity").asInt(), "unitPrice", line.get("unitPrice").decimalValue()));
+        }
+
+        // 5 % on 248,500 HT: 12,425 off, 236,075 net, VAT on the net.
+        mvc.perform(post("/api/admin/quotes/" + quoteId + "/devis/pdf").cookie(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("lines", lines, "vatRate", 19,
+                                "validityDays", 10, "discountRate", 5))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.grossHt").value(248.5))
+                .andExpect(jsonPath("$.discountRate").value(5))
+                .andExpect(jsonPath("$.discount").value(12.425))
+                .andExpect(jsonPath("$.totalHt").value(236.075))
+                .andExpect(jsonPath("$.vat").value(44.854))
+                .andExpect(jsonPath("$.totalTtc").value(280.929))
+                .andExpect(jsonPath("$.lines[0].unitPrice").value(92.0));
+
+        // Saved again without naming it (an older screen), the discount stays.
+        mvc.perform(post("/api/admin/quotes/" + quoteId + "/devis/pdf").cookie(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("lines", lines, "vatRate", 19,
+                                "validityDays", 10))))
+                .andExpect(jsonPath("$.discountRate").value(5))
+                .andExpect(jsonPath("$.totalTtc").value(280.929));
+        // And back to none.
+        mvc.perform(post("/api/admin/quotes/" + quoteId + "/devis/pdf").cookie(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(java.util.Map.of("lines", lines, "vatRate", 19,
+                                "validityDays", 10, "discountRate", 0))))
+                .andExpect(jsonPath("$.discount").value(0))
+                .andExpect(jsonPath("$.totalHt").value(248.5));
+        mvc.perform(get("/api/quotes/" + quoteId).cookie(admin))
+                .andExpect(jsonPath("$.taxId").value("1234567/A/M/000"));
+    }
+
+    @Test
     void anExpiredLinkOpensNothing() throws Exception {
         QuoteActionTokens tokens = new QuoteActionTokens("", "test-only-secret-that-is-longer-than-thirty-two-characters");
         UUID id = UUID.randomUUID();
@@ -556,7 +613,7 @@ class QuoteAgentIntegrationTest {
         String unpriced = sirop;
         return read(mvc.perform(post("/api/quotes/guest").header("X-Forwarded-For", "203.0.113." + (int) (Math.random() * 200))
                         .contentType(MediaType.APPLICATION_JSON).content("""
-                                {"contactName":"Salma","companyName":"Clinique du Lac","contactEmail":"Salma@Clinique.TN",
+                                {"contactName":"Salma","companyName":"Clinique du Lac","taxId":"1234567/A/M/000","contactEmail":"Salma@Clinique.TN",
                                  "contactPhone":"+216 71 000 000","message":"Livraison à Tunis",
                                  "items":[{"productId":"%s","quantity":2},{"productId":"%s","quantity":3}]}
                                 """.formatted(priced, unpriced)))

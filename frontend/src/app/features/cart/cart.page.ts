@@ -20,6 +20,8 @@ import { QuantityStepper } from '../../shared/components/quantity-stepper/quanti
 import { SHOW_PRICES } from '../../core/config/catalogue-display';
 
 const PHONE_PATTERN = /^$|^[+0-9][0-9 .()/-]{5,28}$/;
+/** "1234567/A/M/000", "1234567AAM000"… as the server accepts it. */
+const TAX_ID_PATTERN = /^\s*[0-9A-Za-z][0-9A-Za-z /.-]{5,38}\s*$/;
 
 /**
  * The panier, and its two exits.
@@ -69,6 +71,8 @@ export class CartPage {
   readonly quoteForm = this.fb.nonNullable.group({
     contactName: ['', Validators.maxLength(200)],
     companyName: ['', Validators.maxLength(180)],
+    /** Matricule fiscal: required on every demande, its shape only is checked. */
+    taxId: ['', [Validators.required, Validators.pattern(TAX_ID_PATTERN)]],
     contactEmail: ['', [Validators.email, Validators.maxLength(254)]],
     contactPhone: ['', Validators.pattern(PHONE_PATTERN)],
     deliveryCity: ['', Validators.maxLength(120)],
